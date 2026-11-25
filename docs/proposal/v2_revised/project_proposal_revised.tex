@@ -1,0 +1,344 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.75in, bottom=0.75in, left=0.75in, right=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{tabularx}
+\usepackage{tcolorbox}
+\usepackage{cite}
+
+% Color definitions
+\definecolor{primary}{RGB}{18, 48, 98}
+\definecolor{secondary}{RGB}{40, 90, 160}
+\definecolor{darkgray}{RGB}{45, 45, 45}
+\definecolor{boxbg}{RGB}{245, 247, 252}
+\definecolor{boxframe}{RGB}{180, 200, 230}
+
+% Hyperlink styling
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=primary,
+    urlcolor=primary
+}
+
+% Section formatting
+\titleformat{\section}{\large\bfseries\color{primary}}{\thesection.}{0.5em}{}[\vspace{-0.2em}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{secondary}}{\thesubsection}{0.4em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{darkgray}}{\thesubsubsection}{0.35em}{}
+\titlespacing*{\section}{0pt}{7pt plus 1.5pt minus 1.5pt}{3.5pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2.5pt plus 0.5pt minus 0.5pt}
+\titlespacing*{\subsubsection}{0pt}{3.5pt plus 1pt minus 1pt}{1.8pt plus 0.5pt minus 0.5pt}
+
+% List formatting
+\setlist{noitemsep, topsep=1.5pt, parsep=0.5pt, partopsep=0pt, leftmargin=1.4em}
+
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{1.5pt}
+\setlength{\belowdisplayshortskip}{1.5pt}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{\color{primary} Bridging Sensation to Action: Recurrent Attractor and Evidence Accumulation Models of Visual Decision-Making in Mouse Cortex}}\\[0.45em]
+    {\large \textbf{Course Project Proposal: Introduction to Neural and Cognitive Modelling (INCM 2026)}}\\[0.35em]
+    {\textbf{Kavish Kapoor} \quad $\vert$ \quad \textbf{Roll Number: 2022101074} \quad $\vert$ \quad \textit{Individual Project}}\\[0.25em]
+    {\normalsize International Institute of Information Technology, Hyderabad (IIIT-H) \quad $\vert$ \quad \texttt{kavish.kapoor@students.iiit.ac.in}}
+\end{center}
+\vspace{-0.3em}
+\noindent\rule{\textwidth}{1pt}
+\vspace{-0.4em}
+
+\begin{abstract}
+\noindent
+Perceptual decision-making requires the brain to convert graded, noisy sensory inputs into discrete, categorical motor actions. Standard empirical analyses of large-scale neurophysiology data often rely on statistical pattern decoders or linear dimensionality reduction, which establish \emph{what} information is present but fail to model the generative mechanisms of \emph{how} neural circuits perform computations. To address this gap, this project develops, simulates, and validates a \textbf{dual-level neural and cognitive modelling framework} for bilateral visual contrast discrimination in mice. At the neural circuit level, we formulate a biophysically grounded, rate-coded \textbf{Recurrent Attractor Network} of secondary motor cortex (\texttt{MOs}) driven by sensory representations in primary visual cortex (\texttt{VISp}). At the cognitive level, we formulate a two-dimensional \textbf{Leaky Competing Accumulator (LCA)} and contrast it with the classic one-dimensional \textbf{Drift Diffusion Model (DDM)}. We mathematically bridge the two levels by reducing the 2-pool attractor network onto its 1D slow decision manifold. Model predictions of firing rate trajectories, attractor bifurcation latencies, psychometric curves, and reaction time (RT) distributions are rigorously tested against Neuropixels recordings and behavioral data from Steinmetz et al.~(2019) using Kolmogorov-Smirnov tests, Bayesian Information Criterion (BIC), and Dynamic Time Warping (DTW). Finally, in-silico circuit ablations (e.g., inhibition knockdown) test mechanistic explanations of mouse choice lapses and speed-accuracy trade-offs.
+\end{abstract}
+
+\section{Scope of the Project \& Research Questions}
+
+\subsection{Background and Motivation}
+Perceptual decision-making is a core cognitive operation linking sensory processing to motor execution. Classical psychological models formalize decision-making as bounded evidence accumulation, most notably the Drift Diffusion Model (DDM; Ratcliff, 1978; Ratcliff \& McKoon, 2008). In parallel, biophysical theories suggest that evidence integration and categorical choice arise naturally from the nonlinear collective dynamics of recurrent neural circuits exhibiting bistable attractor landscapes (Wang, 2002; Wong \& Wang, 2006; Machens et al., 2005).
+
+Recent brain-wide Neuropixels recordings by Steinmetz et al.~(2019) in head-fixed mice performing visual contrast discrimination revealed that while primary visual areas (\texttt{VISp}) transiently encode visual contrast, choice- and action-predictive activity is distributed across motor, frontal, and subcortical areas, notably secondary motor cortex (\texttt{MOs}). However, a central question remains open: \textbf{How do recurrent cortical circuits transform transient sensory signals into committed motor choices, and how do their biophysical parameters map onto cognitive accumulator dynamics?}
+
+A common pitfall in analyzing such datasets is to apply statistical classifiers (e.g., Support Vector Machines, Logistic Regression) or unsupervised dimensionality reduction (PCA) and terminate the inquiry. While these methods measure information content, \textbf{they are statistical estimators, not computational models}. They cannot generate synthetic trial dynamics, explain biophysical mechanisms, or simulate the consequences of circuit perturbations.
+
+\subsection{Alignment with Course Syllabus}
+This project is explicitly formulated to address core modules from \textbf{Introduction to Neural and Cognitive Modelling (INCM 2026)}:
+\begin{itemize}
+    \item \textbf{Topic 2:} Recurrent neural network models of cognitive processes.
+    \item \textbf{Topic 5 \& 27:} Decision-making and evidence accumulation models (Attractor Models, Drift Diffusion Model, Leaky Competing Accumulator).
+    \item \textbf{Topic 6:} Neural network -- accumulator models.
+    \item \textbf{Topic 10:} Reduced neuron and rate-coded neural models.
+    \item \textbf{Topics 16 \& 17:} From individual neurons to population codes, and from sensation to action.
+\end{itemize}
+
+\subsection{Core Research Questions}
+We formulate three specific research questions:
+\begin{enumerate}
+    \item \textbf{Neural Mechanism:} Can a biophysically grounded, rate-coded recurrent attractor network in secondary motor cortex (\texttt{MOs}), driven by feedforward sensory inputs from primary visual cortex (\texttt{VISp}), reproduce the low-dimensional state-space trajectories, choice bifurcation, and temporal latencies observed in mouse Neuropixels recordings?
+    \item \textbf{Cognitive Mechanism:} Does a Leaky Competing Accumulator (LCA) with dynamic, visually driven sensory inputs account for mouse behavioral choices and reaction time (RT) distributions better than a classic Drift Diffusion Model (DDM)?
+    \item \textbf{Theoretical Unification:} How do the biophysical parameters of the recurrent neural circuit (recurrent excitation $w_{\text{rec}}$, mutual inhibition $w_{\text{inh}}$, time constant $\tau$) mathematically map onto the cognitive parameters of diffusion models (drift rate $v$, leak $k$, threshold $\theta$)?
+\end{enumerate}
+
+\section{Dataset and Empirical Ground Truth}
+
+We use the open-access \textbf{Steinmetz et al.~(2019)} Neuropixels electrophysiology dataset distributed via Neuromatch Academy (NMA) in standardized \texttt{.npz} arrays.
+
+\subsection{Behavioral Task}
+Awake head-fixed mice perform a two-alternative forced-choice (2AFC) contrast discrimination task:
+\begin{itemize}
+    \item Visual gratings appear simultaneously on left and right screens with independent contrasts $c_L, c_R \in \{0, 0.25, 0.5, 1.0\}$.
+    \item The animal rotates a steering wheel left or right to move the stimulus with higher contrast to the center of the visual field for a water reward.
+    \item If $c_L = c_R = 0$, the animal is rewarded for holding the wheel still (no-go trial).
+    \item If $c_L = c_R > 0$, the reward is delivered randomly with $50\%$ probability for either choice.
+\end{itemize}
+
+\subsection{Recorded Modalities Used for Model Calibration and Testing}
+\begin{itemize}
+    \item \texttt{spks}: Spike trains binned at $\Delta t = 10\text{ ms}$ over time window $t \in [-0.5, 1.0]\text{ s}$ relative to stimulus onset.
+    \item \texttt{brain\_area}: Anatomical parcellation identifying units in primary visual cortex (\texttt{VISp}), thalamus (\texttt{LGd}, \texttt{LP}), and secondary motor cortex (\texttt{MOs}).
+    \item \texttt{contrast\_left}, \texttt{contrast\_right}: Stimulus contrasts driving model sensory inputs.
+    \item \texttt{response}: Behavioral choice outcome ($-1$: right turn, $0$: no-go, $+1$: left turn).
+    \item \texttt{reaction\_time}: Latency from visual onset to steering wheel movement initiation ($t_{\text{RT}}$).
+\end{itemize}
+
+\subsection{Preprocessing and Empirical Benchmarks}
+\begin{enumerate}
+    \item \textbf{Filtering:} Neurons with mean baseline firing rates $<0.5\text{ Hz}$ across trials are pruned.
+    \item \textbf{Sensory Input Extraction:} Visual responses from \texttt{VISp} are normalized ($\tilde{r} = \sqrt{r}$) and averaged across trials for each contrast pair $(c_L, c_R)$ to parameterize the dynamic feedforward sensory drive $I^{\text{sensory}}(t)$.
+    \item \textbf{Neural Target Extraction:} Trial-averaged population activity in \texttt{MOs} is projected onto its top 3 Principal Components (PCA) to construct empirical state-space trajectories that serve as the target for the neural attractor model.
+    \item \textbf{Behavioral Target Extraction:} Empirical psychometric curves $P(\text{Left} \mid c_L, c_R)$ and chronometric distributions $P(t_{\text{RT}} \mid \text{choice}, c_L, c_R)$ provide the ground truth for fitting cognitive models.
+\end{enumerate}
+
+\section{Computational Modelling Framework}
+
+To model both the neural dynamics and the cognitive decision process, we formulate two interconnected computational models along with a mathematical reduction that unifies them.
+
+\subsection{Model 1: Biophysical Recurrent Attractor Decision Network (Neural Model)}
+
+\subsubsection{What is Being Modelled?}
+We model the collective neural population dynamics in secondary motor cortex (\texttt{MOs}) responsible for committing to a directional action. The circuit consists of two competing, rate-coded excitatory populations ($L$ and $R$, tuned to Left and Right choices) that receive feedforward sensory drive from visual cortex and interact through recurrent self-excitation and mutual cross-inhibition.
+
+\subsubsection{Dynamical Equations}
+Following the established theoretical framework of Wong \& Wang (2006) and Machens et al.~(2005), the mean firing rates $r_L(t)$ and $r_R(t)$ obey coupled nonlinear differential equations:
+\begin{align}
+\tau \frac{dr_L(t)}{dt} &= -r_L(t) + \Phi\left( w_{\text{rec}} r_L(t) - w_{\text{inh}} r_R(t) + I_L^{\text{sensory}}(t) + I_0 + \xi_L(t) \right) \\
+\tau \frac{dr_R(t)}{dt} &= -r_R(t) + \Phi\left( w_{\text{rec}} r_R(t) - w_{\text{inh}} r_L(t) + I_R^{\text{sensory}}(t) + I_0 + \xi_R(t) \right)
+\end{align}
+where:
+\begin{itemize}
+    \item $\tau$ is the effective network integration time constant ($50\text{--}100\text{ ms}$).
+    \item $\Phi(x)$ is the nonlinear neuronal activation function (F-I curve), modeled as a sigmoidal threshold function:
+    \begin{equation}
+    \Phi(x) = \frac{r_{\text{max}}}{1 + \exp\left(-\frac{x - \theta_{\text{act}}}{\beta_{\text{act}}}\right)}
+    \end{equation}
+    with maximum firing rate $r_{\text{max}} = 60\text{ Hz}$, threshold $\theta_{\text{act}}$, and gain slope $\beta_{\text{act}}$.
+    \item $I_0$ is a tonic, non-specific background input representing spontaneous cortical drive.
+    \item $\xi_i(t)$ represents intrinsic stochastic Langevin noise satisfying $\langle \xi_i(t) \rangle = 0$ and $\langle \xi_i(t) \xi_j(t') \rangle = \sigma^2 \delta_{ij} \delta(t - t')$.
+\end{itemize}
+
+\subsubsection{Visual Sensory Drive Linked to Neuropixels Data}
+Instead of relying on idealized step inputs, the sensory currents $I_L^{\text{sensory}}(t)$ and $I_R^{\text{sensory}}(t)$ incorporate empirical population activity recorded in primary visual cortex (\texttt{VISp}):
+\begin{equation}
+I_L^{\text{sensory}}(t) = J_{\text{sens}} \left( c_L + \alpha \bar{r}_{\text{VISp}, L}(t) \right), \quad I_R^{\text{sensory}}(t) = J_{\text{sens}} \left( c_R + \alpha \bar{r}_{\text{VISp}, R}(t) \right)
+\end{equation}
+where $\bar{r}_{\text{VISp}, L}(t)$ and $\bar{r}_{\text{VISp}, R}(t)$ are the mean population firing rates in left- and right-preferring \texttt{VISp} ensembles, $J_{\text{sens}}$ scales the feedforward coupling, and $\alpha$ balances nominal contrast with biological firing dynamics.
+
+\subsubsection{Model Assumptions \& Mechanisms}
+\begin{enumerate}
+    \item \textbf{Recurrent Self-Excitation ($w_{\text{rec}} > 0$):} Positive feedback within each pool maintains persistent activity and provides temporal integration.
+    \item \textbf{Cross-Inhibition ($w_{\text{inh}} > w_{\text{rec}}$):} Competitive inhibition mediated by GABAergic interneurons creates an effective winner-take-all energy landscape with two stable attractors (Left-choice state: $r_L \gg r_R$; Right-choice state: $r_R \gg r_L$) separated by an unstable saddle point.
+    \item \textbf{Decision Commitment Rule:} A decision is committed when either population firing rate crosses a motor threshold $R_{\text{thresh}} = 30\text{ Hz}$. The simulated reaction time is:
+    \begin{equation}
+    T_{\text{sim}} = t_{\text{thresh}} + T_{\text{nd}}
+    \end{equation}
+    where $t_{\text{thresh}} = \inf \{ t : \max(r_L(t), r_R(t)) \ge R_{\text{thresh}} \}$, and $T_{\text{nd}}$ is a non-decision motor execution delay ($T_{\text{nd}} \approx 100\text{--}150\text{ ms}$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Parameter definitions and initial values for the Recurrent Attractor Model.}
+\label{tab:attractor_params}
+\begin{tabularx}{\textwidth}{llllX}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value / Range} & \textbf{Units} & \textbf{Biological Interpretation} \\
+\midrule
+Time constant & $\tau$ & $50\text{--}100$ & ms & Effective membrane and NMDA/GABA synaptic time constant \\
+Recurrent weight & $w_{\text{rec}}$ & $1.2\text{--}1.8$ & a.u. & Local self-excitation supporting evidence maintenance \\
+Mutual inhibition & $w_{\text{inh}}$ & $1.6\text{--}2.4$ & a.u. & Cross-population inhibition enforcing categorical choice \\
+Background drive & $I_0$ & $0.2\text{--}0.5$ & a.u. & Tonic spontaneous cortical drive \\
+Sensory gain & $J_{\text{sens}}$ & $0.8\text{--}1.5$ & a.u. & Feedforward synaptic efficacy from \texttt{VISp} to \texttt{MOs} \\
+Noise amplitude & $\sigma$ & $0.1\text{--}0.3$ & a.u. & Intrinsic stochasticity and synaptic variability \\
+Max firing rate & $r_{\text{max}}$ & $60$ & Hz & Maximum physiological saturation rate \\
+Decision threshold & $R_{\text{thresh}}$ & $30$ & Hz & Firing rate threshold triggering wheel rotation \\
+Non-decision time & $T_{\text{nd}}$ & $120\text{--}180$ & ms & Afferent sensory delay + efferent motor execution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Model 2: Cognitive Evidence Accumulation Models}
+
+\subsubsection{What is Being Modelled?}
+At the behavioral and cognitive level, we model the temporal accumulation of bilateral visual contrast evidence toward an absorbing decision bound.
+
+\subsubsection{Model 2A: Leaky Competing Accumulator (LCA)}
+The LCA (Usher \& McClelland, 2001) models evidence accumulation as two continuous stochastic variables $x_L(t)$ and $x_R(t)$ with intrinsic decay (leak) and mutual competition:
+\begin{equation}
+dx_i(t) = \left( I_i(t) - k x_i(t) - \beta x_j(t) \right) dt + \sigma_{\text{cog}} dW_i(t), \quad x_i(t) = \max(0, x_i(t)), \quad i,j \in \{L, R\}, \; i \neq j
+\end{equation}
+where $k \ge 0$ is the leak rate, $\beta \ge 0$ is mutual inhibition, and $W_i(t)$ represents independent Wiener processes. A choice is registered when $\max(x_L, x_R) \ge z_{\text{thresh}}$, with total reaction time $T_{\text{RT}} = t_{\text{bound}} + T_{\text{er}}$ ($T_{\text{er}}$ is non-decision time).
+
+\subsubsection{Model 2B: Classic Drift Diffusion Model (DDM)}
+When $k = \beta = 0$, the decision variable collapses to a one-dimensional difference process $y(t) = x_L(t) - x_R(t)$:
+\begin{equation}
+dy(t) = v(\Delta c) dt + \sigma_{\text{diff}} dW(t), \quad y(0) = z_0
+\end{equation}
+where $\Delta c = c_L - c_R \in [-1, 1]$. We model the drift rate $v(\Delta c)$ as a saturating hyperbolic tangent function:
+\begin{equation}
+v(\Delta c) = v_{\text{max}} \cdot \tanh(\gamma \cdot \Delta c)
+\end{equation}
+Decision boundaries are set at $+a$ (Left choice) and $-a$ (Right choice).
+
+\subsection{Model 3: Mathematical Bridge Between Neural Attractor and Cognitive Diffusion}
+A key theoretical contribution of this project is connecting the biophysical attractor model to the cognitive diffusion model. Following Wong \& Wang (2006), we define the neural decision variable as the differential firing rate:
+\begin{equation}
+y(t) = r_L(t) - r_R(t)
+\end{equation}
+Near the bifurcation point, the sum variable $s(t) = r_L(t) + r_R(t)$ relaxes rapidly along the fast manifold to an approximate quasi-steady state $s^*$. Projecting the 2D dynamics onto the 1D slow manifold yields an effective Langevin equation:
+\begin{equation}
+\frac{dy}{dt} \approx -\lambda y + v_{\text{eff}}(\Delta c) + \sqrt{2} \sigma \xi(t)
+\end{equation}
+where the effective decay rate $\lambda$ depends directly on biophysical circuit parameters:
+\begin{equation}
+\lambda = \frac{1}{\tau} \left[ 1 - \Phi'(s^*) (w_{\text{rec}} + w_{\text{inh}}) \right]
+\end{equation}
+\begin{itemize}
+    \item When $w_{\text{rec}} + w_{\text{inh}} \approx 1/\Phi'(s^*)$, we have $\lambda \approx 0$, and the neural circuit operates as a \textbf{perfect integrator} (equivalent to the DDM).
+    \item When $\lambda > 0$, the system behaves as a \textbf{leaky accumulator}.
+    \item When $\lambda < 0$, the system enters an \textbf{unstable bistable regime}, rapidly accelerating toward one of the choice attractors.
+\end{itemize}
+This mapping formalizes how biophysical parameters $(w_{\text{rec}}, w_{\text{inh}}, \tau)$ govern the cognitive accumulator's drift and stability.
+
+\section{Model Predictions, Simulation Experiments \& Hypothesis Testing}
+
+To demonstrate sufficient project complexity (reflecting the 25\% course weightage), we formulate specific simulation experiments, quantitative predictions, and model comparisons.
+
+\subsection{Quantitative Predictions}
+\begin{enumerate}
+    \item \textbf{Neural State-Space Dynamics:} The attractor model predicts that during the initial sensory latency ($t \in [0, 80]\text{ ms}$), population states remain near the symmetrical origin. At $t \approx 100\text{ ms}$, trajectories bifurcate toward the $L$ or $R$ attractor basin. The model predicts that trajectory velocity along the choice axis scales monotonically with visual contrast difference $\Delta c$.
+    \item \textbf{Psychometric Choices:} Both models predict sigmoidal choice probability curves $P(\text{Left} \mid \Delta c)$.
+    \item \textbf{Chronometric Distributions:} Both models predict right-skewed reaction time distributions with longer latencies for difficult trials ($\Delta c \approx 0$) compared to easy trials ($|\Delta c| = 1$). Furthermore, the models predict distinct RT distributions for correct versus error trials.
+\end{enumerate}
+
+\subsection{Simulation Experiment 1: Cognitive Model Comparison (DDM vs. LCA vs. Attractor)}
+We will fit the cognitive models (DDM and LCA) to empirical mouse behavioral choices and reaction times across all contrast conditions using maximum likelihood estimation (via PyDDM and SciPy):
+\begin{itemize}
+    \item \textbf{Goodness-of-Fit Metrics:} We compute the log-likelihood, \textbf{Akaike Information Criterion (AIC)}, and \textbf{Bayesian Information Criterion (BIC)} to penalize model complexity.
+    \item \textbf{Distributional Alignment:} We compare simulated and empirical reaction time histograms for correct and error trials using two-sample \textbf{Kolmogorov-Smirnov (KS) tests}.
+    \item \textbf{Hypothesis Tested:} Does the inclusion of leak ($k$) and mutual competition ($\beta$) in the LCA provide a statistically superior explanation of mouse behavior compared to the classic unconstrained DDM?
+\end{itemize}
+
+\subsection{Simulation Experiment 2: Empirical-to-Synthetic Neural Trajectory Benchmarking}
+We benchmark the Recurrent Attractor Model against Neuropixels recordings from \texttt{MOs}:
+\begin{itemize}
+    \item \textbf{Empirical State-Space:} We apply PCA and demixed PCA (dPCA) to trial-averaged \texttt{MOs} spike trains to extract the primary empirical choice axis and bifurcation latency.
+    \item \textbf{Synthetic State-Space:} We project simulated network trajectories $(r_L(t), r_R(t))$ into the same coordinates.
+    \item \textbf{Trajectory Distance:} We quantify dynamic trajectory similarity using \textbf{Dynamic Time Warping (DTW)} and Procrustes analysis across contrast pairs $(c_L, c_R)$.
+    \item \textbf{Bifurcation Latency Testing:} We measure the simulated vs.~empirical onset time when choice-selective trajectories diverge ($p < 0.01$, permutation test).
+\end{itemize}
+
+\subsection{Simulation Experiment 3: In-Silico Circuit Perturbations \& Parameter Ablation}
+To test mechanistic hypotheses, we perform systematic in-silico lesions and parameter variations on the Recurrent Attractor Model:
+\begin{enumerate}
+    \item \textbf{Inhibition Knockdown ($w_{\text{inh}} \to 0$):} We attenuate mutual inhibition to test whether loss of competition leads to co-activation of competing pools (indecision) and reproduces empirical mouse timeout/lapse trials.
+    \item \textbf{Recurrent Excitation Titration ($w_{\text{rec}}$ variations):} We systematically vary $w_{\text{rec}}$ to test whether reducing recurrent drive causes premature evidence decay (leakiness), altering the speed-accuracy trade-off.
+    \item \textbf{Noise Titration ($\sigma$ variations):} We modulate intrinsic noise amplitude to test its effect on choice variability and the heavy tails of reaction time distributions.
+    \item \textbf{Zero-Contrast Bilateral Stimuli ($c_L = c_R = 0$):} We evaluate whether the attractor network correctly exhibits spontaneous symmetry-breaking driven solely by internal noise fluctuations, explaining no-go versus spontaneous wheel-turn trials.
+\end{enumerate}
+
+\subsection{Repositioning Statistical Decoders as Validation Tools}
+In accordance with the professor's guidance, statistical machine learning tools (Regularized Logistic Regression, Linear SVM) are retained strictly as \textbf{validation and measurement tools}:
+\begin{itemize}
+    \item We train linear decoders on simulated firing rates to decode choice and contrast across sliding time windows ($50\text{ ms}$ bins).
+    \item We verify that the decoding accuracy and information onset latencies extracted from the synthetic model match those extracted from empirical Neuropixels recordings.
+\end{itemize}
+
+\section{Work Plan, Milestones \& Deliverables}
+
+\subsection{Project Timeline}
+\begin{itemize}
+    \item \textbf{Phase 1: Model Implementation \& Data Calibration (by Oct 15 -- Mid-Evaluation)}
+    \begin{itemize}
+        \item Implement numerical integration pipelines (Euler-Maruyama method, $\Delta t = 1\text{ ms}$) in Python for the 2-pool Recurrent Attractor Model, LCA, and DDM.
+        \item Preprocess Steinmetz Neuropixels dataset: extract trial-averaged \texttt{VISp} sensory drives and compute empirical \texttt{MOs} PCA trajectories.
+        \item Deliverable: 1-page Mid-Evaluation progress report with functional simulators and initial phase planes.
+    \end{itemize}
+    \item \textbf{Phase 2: Model Fitting, Simulation Experiments \& Comparison (Late October)}
+    \begin{itemize}
+        \item Fit cognitive LCA and DDM models to mouse RTs and choices; perform KS tests and BIC model comparisons.
+        \item Perform slow-manifold projection to link biophysical attractor parameters to diffusion drift rates.
+        \item Benchmark synthetic vs.~empirical state-space trajectories using Dynamic Time Warping.
+    \end{itemize}
+    \item \textbf{Phase 3: Parameter Ablation, Validation \& Final Reporting (Early to Mid-November)}
+    \begin{itemize}
+        \item Conduct in-silico circuit perturbations (inhibition knockdown, noise titration, zero-contrast symmetry breaking).
+        \item Run sliding-window validation decoders on simulated vs.~empirical spikes.
+        \item Final Deliverables (by Nov 17/20): Comprehensive written project report ($\sim 8$ pages), fully documented and reproducible Python codebase with \texttt{README.md}, and live demonstration slides.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Summary of How This Addresses the Professor's Feedback}
+
+\begin{tcolorbox}[colback=boxbg, colframe=boxframe, arc=2.5mm, top=1.8mm, bottom=1.8mm, left=2.5mm, right=2.5mm, title=\textbf{\color{primary}Summary Matrix: Feedback vs. Proposed Proposal Elements}]
+\small
+\begin{itemize}[leftmargin=1.2em]
+    \item \textbf{What is being modelled?} Cortical decision dynamics in secondary motor cortex (\texttt{MOs}) and bounded cognitive evidence accumulation during visual contrast discrimination.
+    \item \textbf{Assumptions \& Parameters:} Coupled nonlinear differential equations (recurrent excitation $w_{\text{rec}}$, mutual inhibition $w_{\text{inh}}$, time constant $\tau$, noise $\sigma$, threshold $R_{\text{thresh}}$) and LCA parameters (leak $k$, competition $\beta$, boundary $z_{\text{thresh}}$).
+    \item \textbf{What is predicted?} Neural state trajectories, attractor bifurcation latency, contrast-dependent trajectory speeds, psychometric curves, and reaction time distributions for correct/error trials.
+    \item \textbf{How predictions are evaluated?} KS goodness-of-fit tests, BIC model comparison against empirical behavior, DTW trajectory alignment against \texttt{MOs} Neuropixels data, and in-silico circuit ablations.
+    \item \textbf{Sufficient Complexity (25\% Weightage):} Three-way model comparison (DDM vs.~LCA vs.~Attractor), mathematical 1D manifold reduction, Neuropixels-calibrated sensory drive, and mechanistic ablation experiments.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{-1.5pt}
+\setlength{\parskip}{0pt}
+\bibitem{wang2002}
+X.-J.~Wang, ``Probabilistic decision making by slow reverberation in cortical circuits,'' \emph{Neuron}, 36(5):955--968, 2002.
+
+\bibitem{wong2006}
+K.-F.~Wong, X.-J.~Wang, ``A recurrent network mechanism of time integration in perceptual decisions,'' \emph{J. Neurosci.}, 26(4):1314--1328, 2006.
+
+\bibitem{machens2005}
+C.~K.~Machens, R.~Romo, C.~D.~Brody, ``Flexible control of mutual inhibition in working memory and decision-making,'' \emph{Science}, 307(5712):1121--1124, 2005.
+
+\bibitem{usher2001}
+M.~Usher, J.~L.~McClelland, ``The time course of perceptual choice: The leaky competing accumulator model,'' \emph{Psychol. Rev.}, 108(3):550--592, 2001.
+
+\bibitem{ratcliff1978}
+R.~Ratcliff, ``A theory of memory retrieval,'' \emph{Psychol. Rev.}, 85(2):59--108, 1978.
+
+\bibitem{ratcliff2008}
+R.~Ratcliff, G.~McKoon, ``The diffusion decision model: Theory and data for two-choice decision tasks,'' \emph{Neural Comput.}, 20(4):873--922, 2008.
+
+\bibitem{steinmetz2019}
+N.~A.~Steinmetz, P.~Zatka-Fassbender, M.~Carandini, K.~D.~Harris, ``Distributed coding of choice, action and engagement across the mouse brain,'' \emph{Nature}, 576(7786):266--273, 2019.
+
+\bibitem{churchland2012}
+M.~M.~Churchland et~al., ``Neural population dynamics during reaching,'' \emph{Nature}, 487(7405):51--56, 2012.
+
+\bibitem{cunningham2014}
+J.~P.~Cunningham, B.~M.~Yu, ``Dimensionality reduction for large-scale neural recordings,'' \emph{Nature Neurosci.}, 17(11):1500--1509, 2014.
+
+\end{thebibliography}
+
+\end{document}

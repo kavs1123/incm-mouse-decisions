@@ -1,0 +1,155 @@
+\documentclass[10.5pt]{article}
+
+\usepackage[top=0.55in, bottom=0.55in, left=0.72in, right=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{tabularx}
+
+% Color definitions
+\definecolor{primary}{RGB}{18, 48, 98}
+\definecolor{darkgray}{RGB}{35, 35, 35}
+
+% Hyperlink styling
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=primary,
+    urlcolor=primary
+}
+
+% Section formatting
+\titleformat{\section}{\normalsize\bfseries\color{primary}}{\thesection.}{0.45em}{}[\vspace{-0.25em}\titlerule]
+\titleformat{\subsection}{\small\bfseries\color{primary}}{\thesubsection}{0.35em}{}
+\titlespacing*{\section}{0pt}{4pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{3pt plus 1pt minus 1pt}{1.5pt plus 1pt minus 1pt}
+
+% Compact list formatting
+\setlist{noitemsep, topsep=1.5pt, parsep=0pt, partopsep=0pt, leftmargin=1.25em}
+
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{1.5pt}
+\setlength{\belowdisplayshortskip}{1.5pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{\color{primary} From Sensation to Action: Neural Population Dynamics and Distributed Decoding in Mouse Cortex During Visual Decision-Making}}\\[0.35em]
+    {\normalsize \textbf{Course Project Proposal: Introduction to Neural and Cognitive Modelling (INCM 2026)}}\\[0.3em]
+    {\textbf{Kavish Kapoor} \quad $\vert$ \quad \textbf{Roll Number: 2022101074} \quad $\vert$ \quad \textit{Individual Project}}\\[0.2em]
+    {\small International Institute of Information Technology, Hyderabad (IIIT-H) \quad $\vert$ \quad \texttt{kavish.kapoor@students.iiit.ac.in}}
+\end{center}
+\vspace{-0.4em}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{-0.6em}
+
+\section{Scope of the Project}
+Perceptual decision-making requires converting graded sensory inputs into categorical motor commitments. This project investigates how bilateral visual contrast signals are represented, routed, and transformed into directional steering-wheel choices across distributed cortical and subcortical networks in mice, addressing course \textbf{Topics 16} (\emph{From individual neurons to population codes}) and \textbf{17} (\emph{From sensation to action}).
+
+\textbf{Core Research Objectives:}
+\begin{enumerate}
+    \item \textbf{Single-Neuron vs. Population Coding:} Contrast the encoding capacity of isolated units with high-dimensional population vectors across sensory (\texttt{VISp}), thalamic (\texttt{LGd}, \texttt{LP}), and secondary motor (\texttt{MOs}) cortices to quantify how population pooling mitigates single-neuron Poisson variability.
+    \item \textbf{Spatio-Temporal Information Routing:} Pinpoint the temporal latency of sensory evidence emergence versus motor commitment by tracking decoding fidelity from visual onset to wheel turn.
+    \item \textbf{Latent Trajectories \& Cognitive Accumulation:} Characterize low-dimensional state-space trajectories (PCA/dPCA) governing choice commitment and map empirical trajectory velocities directly onto the drift rate parameter of a cognitive Drift Diffusion Model (DDM).
+\end{enumerate}
+
+\textbf{Literature Review \& Theoretical Context:} Classical sensory-motor frameworks posited a strict feedforward hierarchy from sensory representation to evidence accumulation and motor execution (Shadlen \& Newsome, 2001). However, recent large-scale electrophysiology by Steinmetz et al. (2019) demonstrated that while sensory representation is localized to primary visual pathways, choice- and action-predictive signals are distributed brain-wide, engaging cortex, basal ganglia, and midbrain. Corroborating findings by Stringer et al. (2019) revealed that motor activity continuously modulates primary sensory areas. On the theoretical side, population coding studies (Averbeck et al., 2006; Kohn et al., 2016) show that correlated noise limits individual unit capacity, but linear readouts over heterogeneous ensembles achieve robust behavioral decoding. Furthermore, viewing population activity as low-dimensional dynamical trajectories on latent manifolds (Cunningham \& Yu, 2014; Churchland et al., 2012; Shenoy et al., 2013) provides an elegant foundation for connecting neural population geometry to cognitive evidence accumulation models (Ratcliff \& McKoon, 2008; Gold \& Shadlen, 2007).
+
+\section{Dataset You Plan to Use}
+This study uses the curated, open-access \textbf{Steinmetz et al. (2019)} Neuropixels electrophysiology dataset distributed via Neuromatch Academy (NMA), packaged in standardized \texttt{.npz} arrays.
+
+\textbf{Experimental Paradigm:} Awake head-fixed mice perform a two-alternative forced-choice (2AFC) contrast discrimination task. Visual gratings appear simultaneously on bilateral screens with varying contrast $c_L, c_R \in \{0, 0.25, 0.5, 1.0\}$. The mouse rotates a steering wheel left or right to move the higher-contrast stimulus to the center for a water reward, or holds still during zero-contrast bilateral trials ($c_L = c_R = 0$).
+
+\textbf{Recorded Data Modalities:} Each recording session provides:
+\begin{itemize}
+    \item \texttt{spks}: Binned spike rate matrices ($N_{\text{units}} \times N_{\text{trials}} \times T_{\text{bins}}$, $\Delta t = 10\text{ ms}$, spanning $t \in [-0.5, 1.0]$\,s relative to stimulus onset).
+    \item \texttt{brain\_area}: Anatomical parcellation acronym for each recorded unit, spanning primary visual cortex (\texttt{VISp}), visual thalamus (\texttt{LGd}, \texttt{LP}), hippocampus (\texttt{CA1}), and secondary motor cortex (\texttt{MOs}).
+    \item \texttt{contrast\_left}, \texttt{contrast\_right}: Stimulus contrasts presented on left and right screens.
+    \item \texttt{response}: Behavioral choice outcome ($-1$: right turn, $0$: no-go, $+1$: left turn).
+    \item \texttt{reaction\_time}: Latency from visual grating onset to wheel movement initiation.
+    \item \texttt{feedback\_type}: Trial outcome feedback (+1: reward, -1: penalty timeout).
+\end{itemize}
+
+\textbf{Preprocessing Pipeline:} Spike counts will be normalized via variance-stabilizing square-root transforms ($\tilde{s} = \sqrt{s}$) and trial-standardized ($z$-scored across time bins). Inactive or quiescent units with mean firing rates $<0.5\text{ Hz}$ across trials are pruned to ensure robust estimation.
+
+\clearpage
+\section{Methodologies}
+
+\subsection{Single-Neuron Neurometric Profiling}
+For each isolated unit $i$, we compute Peristimulus Time Histograms (PSTHs) aligned to: (a) visual stimulus onset ($t=0$), and (b) wheel movement initiation ($t=t_{\text{RT}}$). Contrast sensitivity and choice selectivity are quantified across peristimulus time using the $d'$ sensitivity index:
+\begin{equation}
+d'_i(t) = \frac{\mu_{L,i}(t) - \mu_{R,i}(t)}{\sqrt{\frac{1}{2}\left(\sigma_{L,i}^2(t) + \sigma_{R,i}^2(t)\right)}}
+\end{equation}
+where $\mu_{L}, \sigma_{L}$ and $\mu_{R}, \sigma_{R}$ denote firing statistics during left- and right-choice trials. Units showing statistically significant selectivity ($p < 0.01$, permutation test) are quantified across regions (\texttt{VISp} vs. \texttt{MOs}).
+
+\subsection{Temporal Population Decoding}
+To track information routing across time, we deploy regularized linear decoders (Logistic Regression with $L_2$ penalty, Linear Support Vector Machines) and a lightweight 1D-CNN over sliding temporal windows ($\tau = 50\text{ ms}$, step $= 10\text{ ms}$):
+\begin{equation}
+\hat{y}(t) = g\left(\mathbf{w}(t)^T \mathbf{r}(t) + b(t)\right)
+\end{equation}
+where $\mathbf{r}(t) \in \mathbb{R}^{N}$ is the population firing vector at time window $t$. We decode:
+\begin{itemize}
+    \item \textbf{Sensory Contrast Difference:} Continuous variable $\Delta c = c_L - c_R \in [-1, 1]$.
+    \item \textbf{Categorical Choice:} Directional wheel movement (Left vs. Right vs. No-go).
+\end{itemize}
+Comparing decoders trained on \texttt{VISp}-only, \texttt{MOs}-only, and joint populations isolates the temporal onset latency when classification accuracy significantly exceeds chance level ($50\%$).
+
+\subsection{Latent Manifold Trajectories (Dimensionality Reduction)}
+To identify low-dimensional collective dynamics, we apply Principal Component Analysis (PCA) and demixed PCA (dPCA) to trial-averaged population activity matrices $\mathbf{R}(t)$:
+\begin{equation}
+\mathbf{Z}(t) = \mathbf{W}_{\text{PCA}}^T (\mathbf{R}(t) - \boldsymbol{\mu})
+\end{equation}
+Projecting neural states into the top 3 principal components visualizes trajectory divergence between left-turn, right-turn, and error trials, testing whether the bifurcation point in \texttt{MOs} precedes physical wheel movement by $50\text{--}100\text{ ms}$.
+
+\subsection{Cognitive Modelling: Drift Diffusion Model (DDM)}
+Using PyDDM and SciPy, behavioral choices and reaction times $t_{\text{RT}}$ are fitted to a continuous Drift Diffusion Model, formalizing evidence accumulation as a Wiener diffusion process:
+\begin{equation}
+dx(t) = v(\Delta c) \cdot dt + \sigma dW(t), \quad x(0) = z, \quad v(\Delta c) = v_{\text{max}} \cdot \frac{\Delta c}{\vert\Delta c\vert + c_{50}}
+\end{equation}
+where evidence accumulates toward decision boundaries $\pm a$. We regress the fitted drift rate $v(\Delta c)$ against the velocity of neural state-space trajectories along the choice axis in \texttt{MOs}, directly linking cognitive accumulation to neural population dynamics.
+
+\section{Evaluation Strategies}
+All empirical models and decoders will be rigorously evaluated using the following statistical protocols:
+\begin{itemize}
+    \item \textbf{Stratified Cross-Validation:} 5-fold stratified cross-validation on trial splits, reporting Balanced Accuracy, Macro F1-score, and ROC-AUC.
+    \item \textbf{Permutation Significance Testing:} 500 label-shuffled iterations to construct empirical null distributions and establish non-parametric significance ($p < 0.01$).
+    \item \textbf{Regional Ablation / Feature Knockout:} Systematically masking specific anatomical structures (\texttt{VISp}, \texttt{MOs}, Thalamus) to quantify drop in decoding fidelity ($\Delta \text{AUC}$).
+    \item \textbf{Cognitive Model Validation:} Goodness-of-fit evaluated via Bayesian Information Criterion (BIC), deviance, and Kolmogorov-Smirnov tests comparing empirical vs. simulated reaction time distributions.
+\end{itemize}
+
+{\renewcommand{\refname}{\large\bfseries\color{primary}5. References}
+\begin{thebibliography}{7}
+\footnotesize
+\setlength{\itemsep}{-1.5pt}
+\setlength{\itemsep}{-0.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{steinmetz2019}
+N.~A. Steinmetz et~al., ``Distributed coding of choice, action and engagement across the mouse brain,'' \emph{Nature}, 576(7786):266--273, 2019.
+
+\bibitem{averbeck2006}
+B.~B. Averbeck, P.~E. Latham, A.~Pouget, ``Neural correlations, population coding and computation,'' \emph{Nature Rev. Neurosci.}, 7(5):358--366, 2006.
+
+\bibitem{cunningham2014}
+J.~P. Cunningham, B.~M. Yu, ``Dimensionality reduction for large-scale neural recordings,'' \emph{Nature Neurosci.}, 17(11):1500--1509, 2014.
+
+\bibitem{ratcliff2008}
+R.~Ratcliff, G.~McKoon, ``The diffusion decision model: Theory and data for two-choice decision tasks,'' \emph{Neural Comput.}, 20(4):873--922, 2008.
+
+\bibitem{gold2007}
+J.~I. Gold, M.~N. Shadlen, ``The neural basis of decision making,'' \emph{Annu. Rev. Neurosci.}, 30:535--574, 2007.
+
+\bibitem{churchland2012}
+M.~M. Churchland et~al., ``Neural population dynamics during reaching,'' \emph{Nature}, 487(7405):51--56, 2012.
+
+\bibitem{stringer2019}
+C.~Stringer et~al., ``Spontaneous behaviors drive multidimensional, brainwide activity,'' \emph{Science}, 364(6437):eaav7893, 2019.
+
+\end{thebibliography}}
+
+\end{document}

@@ -1,0 +1,317 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+
+% Packages
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{microtype}
+
+% Color definitions
+\definecolor{navyprimary}{RGB}{18, 48, 98}
+\definecolor{accentblue}{RGB}{41, 105, 176}
+\definecolor{lightbg}{RGB}{246, 248, 252}
+\definecolor{cardbg}{RGB}{244, 247, 253}
+\definecolor{borderblue}{RGB}{195, 212, 238}
+\definecolor{darkcharcoal}{RGB}{35, 35, 35}
+
+% Beamer color overrides
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=darkcharcoal}
+\setbeamercolor{frametitle}{fg=navyprimary, bg=white}
+\setbeamercolor{title}{fg=navyprimary}
+\setbeamercolor{subtitle}{fg=accentblue}
+
+% Custom navigation and headline removal
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+
+% Set itemize indents
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.1em}
+
+% Custom footer with slide numbers
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=.82\paperwidth,ht=2.2ex,dp=0.8ex,leftskip=1.0cm]{footline}
+            \tiny\color{gray}INCM 2026: Introduction to Neural and Cognitive Modelling \quad $\vert$ \quad Project Proposal Presentation
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.2ex,dp=0.8ex,rightskip=0.8cm]{footline}
+            \tiny\color{navyprimary}\textbf{Slide \insertframenumber{} of \inserttotalframenumber}
+        \end{beamercolorbox}%
+    }%
+    \vskip0pt%
+}
+
+% Frametitle customization
+\setbeamertemplate{frametitle}{
+    \vspace{0.20cm}
+    \noindent\textbf{\normalsize\color{navyprimary}\insertframetitle}
+    \ifx\insertframesubtitle\@empty\else
+        \\[0.08em]\noindent{\scriptsize\color{accentblue}\insertframesubtitle}
+    \fi
+    \vspace{0.05cm}
+    \noindent{\color{borderblue}\rule{\textwidth}{0.7pt}}
+    \vspace{-0.30cm}
+}
+
+% Ultra-compact card environment
+\newtcolorbox{mycard}[2][]{
+    colback=cardbg,
+    colframe=borderblue,
+    arc=1.2mm,
+    boxrule=0.5pt,
+    top=1.0mm,
+    bottom=1.0mm,
+    left=1.5mm,
+    right=1.5mm,
+    title={\textbf{\color{navyprimary}#2}},
+    colbacktitle=cardbg,
+    coltitle=navyprimary,
+    titlerule=0pt,
+    #1
+}
+
+\begin{document}
+
+% ==========================================
+% SLIDE 1: TITLE SLIDE
+% ==========================================
+\begin{frame}[plain]
+    \vspace{0.25cm}
+    \begin{center}
+        {\color{accentblue}\scriptsize\textbf{COURSE PROJECT PROPOSAL \quad $\vert$ \quad INCM 2026}}\\[0.2em]
+        {\large\textbf{\color{navyprimary}Bridging Sensation to Action: Recurrent Attractor \& Evidence Accumulation Models of Visual Decision-Making}}\\[0.15em]
+        {\footnotesize\color{darkcharcoal}A Dual-Level Neural Circuit and Cognitive Modelling Study in Mouse Cortex}\\[0.35em]
+        
+        \rule{0.65\textwidth}{0.7pt}\\[0.35em]
+        
+        {\small\textbf{Kavish Kapoor}}\\[0.1em]
+        {\scriptsize Roll Number: \textbf{2022101074} \quad $\vert$ \quad Individual Project}\\[0.1em]
+        {\scriptsize International Institute of Information Technology, Hyderabad (IIIT-H)}\\[0.1em]
+        {\tiny \texttt{kavish.kapoor@students.iiit.ac.in}}\\[0.4em]
+        
+        \begin{mycard}[width=0.90\textwidth]{Core Syllabus Alignment (Intro to Neural and Cognitive Modelling)}
+            \centering\scriptsize
+            \textbf{Topic 2:} Recurrent Neural Networks \quad $\vert$ \quad 
+            \textbf{Topic 5 \& 27:} Decision-Making \& Accumulation Models\\[0.1em]
+            \textbf{Topic 10:} Reduced Rate Models \quad $\vert$ \quad 
+            \textbf{Topic 16--17:} Population Codes \& Sensation-to-Action
+        \end{mycard}
+    \end{center}
+\end{frame}
+
+% ==========================================
+% SLIDE 2: (i) MOTIVATION & BACKGROUND
+% ==========================================
+\begin{frame}{Motivation \& Background}{From descriptive spike decoding to generative computational models}
+    \begin{columns}[T]
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Biological Context \& The Modelling Gap}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Behavioral Task:} Mice rotate a steering wheel to select the visual grating with higher contrast ($c_L$ vs. $c_R$).
+                    \item \textbf{Steinmetz et al. (2019):} Contrast is encoded in visual cortex (\texttt{VISp}), but choice commitment unfolds in secondary motor cortex (\texttt{MOs}).
+                    \item \textbf{Core Question:} \emph{How} does recurrent cortical circuitry transform transient sensory signals into committed motor attractors?
+                    \item \textbf{The Modelling Gap:} Decoders (SVM, Logistic Regression) test \emph{if} information exists; \textbf{they cannot explain neural generative mechanisms}.
+                \end{itemize}
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Dual-Level Theoretical Framework}
+                \scriptsize
+                \textbf{1. Cognitive Level (Evidence Accumulation):}
+                \begin{itemize}
+                    \item Drift Diffusion Model (DDM) \& Leaky Competing Accumulator (LCA) \emph{(Ratcliff, 2008; Usher \& McClelland, 2001)}.
+                    \item Formalizes trade-offs between accumulation, leak, and competition.
+                \end{itemize}
+                \vspace{0.12cm}
+                \textbf{2. Neural Circuit Level (Recurrent Attractors):}
+                \begin{itemize}
+                    \item Nonlinear rate network with self-excitation and cross-inhibition \emph{(Wong \& Wang, 2006; Machens et al., 2005)}.
+                    \item Creates winner-take-all energy landscapes (Left vs. Right).
+                \end{itemize}
+                \vspace{0.12cm}
+                \textbf{Goal:} Unify both levels via slow-manifold reduction and Neuropixels data.
+            \end{mycard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 3: (ii) DETAILED PROBLEM STATEMENT
+% ==========================================
+\begin{frame}{Detailed Problem Statement \& Research Questions}{Formulating mechanistic hypotheses across neural circuit and cognitive scales}
+    \begin{columns}[T]
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Detailed Problem Statement}
+                \scriptsize
+                Develop a unified computational framework that models:
+                \begin{enumerate}
+                    \item \textbf{Neural Level:} Collective population dynamics in \texttt{MOs} driven by feedforward sensory drive from \texttt{VISp}.
+                    \item \textbf{Cognitive Level:} Evidence accumulation formalizing mouse reaction times and psychometric choices.
+                    \item \textbf{Theoretical Bridge:} Mathematical reduction of the 2-pool attractor network onto its 1D slow decision manifold.
+                \end{enumerate}
+                \vspace{0.15cm}
+                \textbf{Biological Calibration:} Feedforward sensory drive $I_i^{\text{sensory}}(t)$ is directly calibrated from trial-averaged Neuropixels spike rates in primary visual cortex (\texttt{VISp}).
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Addressing the Professor's Criteria}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{What is modelled?} Decision circuit in \texttt{MOs} + 2D Leaky Competing Accumulator (LCA).
+                    \item \textbf{Assumptions \& Parameters:} Coupled rate equations with recurrent excitation ($w_{\text{rec}}$), mutual inhibition ($w_{\text{inh}}$), integration time constant ($\tau$), baseline drive ($I_0$), and noise ($\sigma$).
+                \end{itemize}
+                \vspace{0.15cm}
+                \textbf{Core Research Questions:}
+                \begin{itemize}
+                    \item \textbf{Q1 (Neural):} Can an attractor circuit reproduce the empirical $\sim 100\text{ ms}$ bifurcation and low-D trajectories in \texttt{MOs}?
+                    \item \textbf{Q2 (Cognitive):} Does the LCA explain mouse RT distributions better than the classic DDM?
+                    \item \textbf{Q3 (Bridge):} How do biophysical parameters $(w_{\text{rec}}, w_{\text{inh}}, \tau)$ map onto cognitive diffusion parameters $(v, \lambda, \theta)$?
+                \end{itemize}
+            \end{mycard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 4: (iii) METHODOLOGY & SIMULATION PROTOCOL
+% ==========================================
+\begin{frame}{Methodology, Simulation Protocol \& Expected Results}{Mathematical formulation, simulation pipeline, and quantitative benchmarking}
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            \begin{mycard}{Governing Model Equations}
+                \tiny
+                \textbf{1. Recurrent Attractor Network (\texttt{MOs}):}
+                $$\tau \frac{dr_i}{dt} = -r_i + \Phi\left(w_{\text{rec}} r_i - w_{\text{inh}} r_j + I_i^{\text{sensory}}(t) + I_0 + \xi_i(t)\right)$$
+                $$I_L^{\text{sensory}}(t) = J_{\text{sens}} [c_L + \alpha \bar{r}_{\text{VISp}, L}(t)], \quad i,j \in \{L, R\}, \; i \neq j$$
+                \textbf{2. Leaky Competing Accumulator (LCA):}
+                $$dx_i = (I_i - k x_i - \beta x_j) dt + \sigma_{\text{cog}} dW_i, \quad x_i \ge 0$$
+                \textbf{3. Analytical 1D Reduction (Wong \& Wang, 2006):}
+                $$\frac{dy}{dt} \approx -\lambda y + v_{\text{eff}}(\Delta c) + \sqrt{2}\sigma\xi(t), \quad y = r_L - r_R$$
+                where $\lambda = \frac{1}{\tau}[1 - \Phi'(s^*)(w_{\text{rec}} + w_{\text{inh}})]$.
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.47\textwidth}
+            \begin{mycard}{Simulation Protocol \& Benchmarking}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Integration:} Euler-Maruyama ($\Delta t = 1\text{ ms}$), 10,000 trials per contrast pair $(c_L, c_R)$.
+                    \item \textbf{Model Fitting:} Maximum likelihood fitting of LCA and DDM on mouse RTs and choices via PyDDM.
+                    \item \textbf{In-Silico Lesions:} Knocking down inhibition ($w_{\text{inh}} \to 0$), noise titration ($\sigma$), zero-contrast trials.
+                \end{itemize}
+                \vspace{0.15cm}
+                \textbf{Expected Quantitative Results:}
+                \begin{itemize}
+                    \item \textbf{Neural Dynamics:} Attractor bifurcation replicates empirical PCA trajectories in \texttt{MOs} (measured via Dynamic Time Warping).
+                    \item \textbf{Behavioral Fits:} Matches empirical psychometrics and skewed RT histograms (validated via KS test \& BIC).
+                \end{itemize}
+            \end{mycard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 5: (iv) NOVELTY, REFERENCES & REPOSITORIES
+% ==========================================
+\begin{frame}{Novelty, References \& Software Repositories}{Distinctive contributions, published foundations, and open-source assets}
+    \begin{columns}[T]
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Novelty Beyond Simple Reproduction}
+                \scriptsize
+                \begin{enumerate}
+                    \item \textbf{Dual-Scale Integration:} Unifies empirical Neuropixels sensory spikes (\texttt{VISp}) with a biophysical attractor model (\texttt{MOs}) and cognitive diffusion.
+                    \item \textbf{Three-Way Model Comparison:} Formally benchmarks Classic DDM vs. LCA vs. Attractor Network via BIC and KS distance.
+                    \item \textbf{Mechanistic In-Silico Lesions:} Tests whether mutual inhibition knockdown ($w_{\text{inh}} \to 0$) explains mouse choice lapses, timeouts, and indecision.
+                    \item \textbf{Decoders as Validation:} Employs linear SVM/Logistic decoders strictly as \emph{validation tools} to verify synthetic information latencies.
+                \end{enumerate}
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.485\textwidth}
+            \begin{mycard}{Foundations, Data \& Software Repositories}
+                \tiny
+                \textbf{Key Theoretical References:}
+                \begin{itemize}
+                    \item \textbf{Wong \& Wang (2006):} Recurrent network mechanism of decision integration. \emph{J. Neurosci.}
+                    \item \textbf{Machens et al. (2005):} Mutual inhibition in decision-making. \emph{Science}.
+                    \item \textbf{Usher \& McClelland (2001):} Leaky competing accumulator model. \emph{Psychol. Rev.}
+                    \item \textbf{Steinmetz et al. (2019):} Distributed brain-wide coding. \emph{Nature}.
+                \end{itemize}
+                \vspace{0.15cm}
+                \textbf{Data \& Code Assets:}
+                \begin{itemize}
+                    \item \textbf{Dataset:} Steinmetz Neuropixels Electrophysiology (via Neuromatch Academy standardized \texttt{.npz} arrays).
+                    \item \textbf{Software Stack:} Python (NumPy, SciPy, PyDDM, scikit-learn).
+                    \item \textbf{GitHub Repository:} Clean modular simulators, reproducible Jupyter notebooks, and a comprehensive \texttt{README.md}.
+                \end{itemize}
+            \end{mycard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 6: (v) TIMELINE & MILESTONES
+% ==========================================
+\begin{frame}{Project Timeline \& Key Milestones}{Structured 3-phase workflow aligned with course deliverables (25\% Course Weightage)}
+    \begin{columns}[T]
+        \begin{column}{0.315\textwidth}
+            \begin{mycard}{Phase 1: Foundation}
+                \scriptsize
+                \textbf{Target: By Oct 15}\\[0.1em]
+                \textbf{Key Milestones:}
+                \begin{itemize}
+                    \item Implement Euler-Maruyama simulators in Python for Attractor, LCA, and DDM.
+                    \item Preprocess Steinmetz data: extract \texttt{VISp} sensory drives and \texttt{MOs} PCA targets.
+                \end{itemize}
+                \vspace{0.08cm}
+                \textbf{Deliverable:} Functional code + 1-page Mid-Eval Report.
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.315\textwidth}
+            \begin{mycard}{Phase 2: Experiments}
+                \scriptsize
+                \textbf{Target: Late October}\\[0.1em]
+                \textbf{Key Milestones:}
+                \begin{itemize}
+                    \item Fit cognitive LCA and DDM models to mouse RTs and choices (PyDDM).
+                    \item Derive 1D manifold mapping from circuit parameters to drift rates.
+                    \item Benchmark synthetic vs. empirical PCA trajectories via DTW.
+                \end{itemize}
+                \vspace{0.08cm}
+                \textbf{Deliverable:} Model comparison tables (BIC/KS tests) \& DTW.
+            \end{mycard}
+        \end{column}
+        
+        \begin{column}{0.315\textwidth}
+            \begin{mycard}{Phase 3: Synthesis}
+                \scriptsize
+                \textbf{Target: Early--Mid Nov}\\[0.1em]
+                \textbf{Key Milestones:}
+                \begin{itemize}
+                    \item In-silico circuit lesions: inhibition knockdown ($w_{\text{inh}} \to 0$) and noise titration.
+                    \item Sliding-window decoders on simulated vs. biological spikes.
+                    \item Final report and presentation preparation.
+                \end{itemize}
+                \vspace{0.08cm}
+                \textbf{Deliverables:} Final Report ($\sim 8$ pages), code repo, demo slides.
+            \end{mycard}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.10cm}
+    \begin{center}
+        \scriptsize\color{navyprimary}
+        \textbf{Thank you! \quad $\vert$ \quad Questions and Discussion Welcomed}
+    \end{center}
+\end{frame}
+
+\end{document}
