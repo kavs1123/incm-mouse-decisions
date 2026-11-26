@@ -34,7 +34,7 @@ def cmd_models(args):
 def cmd_fit(args):
     from decision import fitting
     mice = args.mice.split(",") if args.mice else None
-    fits = fitting.fit_all(mice=mice, workers=args.workers)
+    fits = fitting.fit_all(mice=mice, workers=args.workers, refit=args.refit)
     print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
 
 
@@ -92,6 +92,7 @@ def main():
         if name == "fit":
             p.add_argument("--mice", help="comma-separated mouse names (default: all)")
             p.add_argument("--workers", type=int, default=8)
+            p.add_argument("--refit", action="store_true", help="discard saved fits and start over")
     args = parser.parse_args()
     start = time.perf_counter()
     COMMANDS[args.command][0](args)

@@ -5,7 +5,7 @@ Bins are the mouse's own RT deciles.
 """
 import json
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 import pandas as pd
@@ -95,22 +95,34 @@ def _fit_job(job):
     return fit_one(*job)
 
 
-def fit_all(mice=None, models=MODELS, workers=8):
+def fit_all(mice=None, models=MODELS, workers=8, refit=False):
+    """Fits run in parallel; each result is appended to fits.csv as soon as it finishes.
+
+    Fits already in fits.csv are skipped unless refit=True, so a crashed run can be resumed.
+    """
     if mice is None:
         mice = sorted(data.load_trials().mouse.unique())
+    path = C.TABLES / "fits.csv"
+    C.TABLES.mkdir(parents=True, exist_ok=True)
+    if refit and path.exists():
+        path.unlink()
+    done = set()
+    if path.exists():
+        done = set(zip(*pd.read_csv(path, usecols=["model", "mouse"]).T.values))
     # slowest model first so the pool stays busy
     jobs = [(model, mouse) for model in ("attractor", "lca", "ddm") if model in models
-            for mouse in mice]
-    rows = []
+            for mouse in mice if (model, mouse) not in done]
+    print(f"{time.strftime('%H:%M:%S')} {len(jobs)} fits to run, {len(done)} already in {path.name}",
+          flush=True)
     with ProcessPoolExecutor(workers) as pool:
-        for row in pool.map(_fit_job, jobs):
-            print(f"{row['model']:9s} {row['mouse']:10s} LL {row['ll']:9.1f}  BIC {row['bic']:9.1f}"
-                  f"  ({row['n_evals']} evals, {row['seconds']} s)", flush=True)
-            rows.append(row)
-    fits = pd.DataFrame(rows)
-    C.TABLES.mkdir(parents=True, exist_ok=True)
-    fits.to_csv(C.TABLES / "fits.csv", index=False)
-    return fits
+        futures = {pool.submit(_fit_job, job): job for job in jobs}
+        for i, future in enumerate(as_completed(futures), 1):
+            row = future.result()
+            pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
+            print(f"{time.strftime('%H:%M:%S')} [{i}/{len(jobs)}] {row['model']:9s} {row['mouse']:10s}"
+                  f" LL {row['ll']:9.1f}  BIC {row['bic']:9.1f}  ({row['n_evals']} evals, "
+                  f"{row['seconds'] / 60:.0f} min)", flush=True)
+    return load_fits()
 
 
 def load_fits():
