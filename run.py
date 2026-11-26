@@ -38,12 +38,47 @@ def cmd_fit(args):
     print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
 
 
+def cmd_evaluate(args):
+    from decision import results
+    totals, ks, paths = results.evaluate()
+    print(totals.round(1).to_string())
+    for p in paths:
+        print(f"saved {p}")
+
+
+def cmd_neural(args):
+    from decision import results
+    summary, paths = results.neural_benchmark()
+    print(summary)
+    for p in paths:
+        print(f"saved {p}")
+
+
+def cmd_lesions(args):
+    from decision import results
+    _, _, zero, path = results.lesion_experiments()
+    print(zero.round(3).to_string())
+    table, path2 = results.decoder_comparison()
+    print(table.round(3).to_string())
+    print(f"saved {path}\nsaved {path2}")
+
+
+def cmd_all(args):
+    for step in (cmd_figures, cmd_models, cmd_evaluate, cmd_neural, cmd_lesions):
+        print(f"\n== {step.__name__[4:]}")
+        step(args)
+
+
 COMMANDS = {
     "download": (cmd_download, "fetch the Steinmetz files from OSF and verify checksums"),
     "preprocess": (cmd_preprocess, "build trial tables, filtered unit arrays and the VISp drive"),
     "figures": (cmd_figures, "redraw data figures from processed files"),
     "models": (cmd_models, "simulator checks, phase planes and default-parameter predictions"),
-    "fit": (cmd_fit, "fit DDM, LCA and attractor to each mouse (~1 h on 8 cores)"),
+    "fit": (cmd_fit, "fit DDM, LCA and attractor to each mouse (~1 h on 6 cores)"),
+    "evaluate": (cmd_evaluate, "Part 3: BIC/KS comparison and fitted-model figures"),
+    "neural": (cmd_neural, "Part 4: MOs trajectories, latencies and slow-manifold bridge"),
+    "lesions": (cmd_lesions, "Part 5: in-silico lesions, zero contrast and decoders"),
+    "all": (cmd_all, "every figure and table from existing fits (no refitting, ~10 min)"),
 }
 
 
