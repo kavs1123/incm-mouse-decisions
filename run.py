@@ -31,11 +31,19 @@ def cmd_models(args):
         print(f"saved {path}")
 
 
+def cmd_fit(args):
+    from decision import fitting
+    mice = args.mice.split(",") if args.mice else None
+    fits = fitting.fit_all(mice=mice, workers=args.workers)
+    print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
+
+
 COMMANDS = {
     "download": (cmd_download, "fetch the Steinmetz files from OSF and verify checksums"),
     "preprocess": (cmd_preprocess, "build trial tables, filtered unit arrays and the VISp drive"),
     "figures": (cmd_figures, "redraw data figures from processed files"),
     "models": (cmd_models, "simulator checks, phase planes and default-parameter predictions"),
+    "fit": (cmd_fit, "fit DDM, LCA and attractor to each mouse (~1 h on 8 cores)"),
 }
 
 
@@ -46,6 +54,9 @@ def main():
         p = sub.add_parser(name, help=help_text)
         if name == "download":
             p.add_argument("--force", action="store_true")
+        if name == "fit":
+            p.add_argument("--mice", help="comma-separated mouse names (default: all)")
+            p.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     start = time.perf_counter()
     COMMANDS[args.command][0](args)

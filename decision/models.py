@@ -107,17 +107,27 @@ DEFAULTS = {
                   "tau_noise": 0.02, "threshold": 0.5, "bias": 0.0, "ter": 0.15},
 }
 
-# both pools start at the no-stimulus fixed point, which is ~0.01 for the defaults
-U_REST = 0.01
+def visual_latency(drive):
+    """Time the full-contrast VISp response first reaches half its early peak."""
+    t, full = drive["time"], drive["contra"][-1]
+    early = (t > 0) & (t < 0.3)
+    return float(t[early][np.argmax(full[early] >= 0.5 * full[early].max())])
 
 
 def drive_traces(drive, t_max, dt=DT):
-    """VISp contralateral drive per contrast, resampled to dt, scaled so the c=1 peak is 1."""
+    """VISp contralateral drive per contrast at dt, scaled so the c=1 peak is 1.
+
+    Everything before the VISp half-max latency is zeroed: the 20 ms smoothing leaks the response
+    backwards in time. The "gate" entry is the matching on-switch for the nominal contrast term.
+    """
     t = (np.arange(int(round(t_max / dt))) + 1) * dt
     early = (drive["time"] > 0) & (drive["time"] < 0.3)
     peak = drive["contra"][-1][early].max()
-    return {float(c): np.interp(t, drive["time"], drive["contra"][i] / peak)
-            for i, c in enumerate(drive["contrasts"])}
+    gate = (t >= visual_latency(drive)).astype(float)
+    traces = {float(c): gate * np.interp(t, drive["time"], drive["contra"][i] / peak)
+              for i, c in enumerate(drive["contrasts"])}
+    traces["gate"] = gate
+    return traces
 
 
 def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0):
@@ -138,11 +148,14 @@ def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0
             ir = p["i0"] + p["gain"] * dr
             choice, rt = lca_trials(il, ir, p["leak"], p["inhibition"], p["threshold"], 1.0, n, seed)
         elif model == "attractor":
-            il = p["j_sens"] * (cl + p["alpha"] * dl) + p["bias"]
-            ir = p["j_sens"] * (cr + p["alpha"] * dr)
+            from .dynamics import symmetric_fixed_point
+            gate = traces["gate"][:steps]
+            il = p["j_sens"] * (cl * gate + p["alpha"] * dl) + p["bias"]
+            ir = p["j_sens"] * (cr * gate + p["alpha"] * dr)
             choice, rt, traj = attractor_trials(
                 il, ir, p["tau"], p["w_rec"], p["w_inh"], p["i0"], p["theta"], p["beta"],
-                p["sigma"], p["tau_noise"], p["threshold"], U_REST, n, seed, n_record)
+                p["sigma"], p["tau_noise"], p["threshold"], symmetric_fixed_point(0.0, p),
+                n, seed, n_record)
         else:
             raise ValueError(model)
     return choice, rt + p["ter"], traj

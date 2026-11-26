@@ -34,13 +34,9 @@ def test_attractor_without_noise_or_input_stays_at_rest():
     zero = np.zeros(1000)
     choice, rt, traj = M.attractor_trials(
         zero, zero, p["tau"], p["w_rec"], p["w_inh"], p["i0"], p["theta"], p["beta"],
-        p["sigma"], p["tau_noise"], p["threshold"], M.U_REST, 3, 0, 1)
+        p["sigma"], p["tau_noise"], p["threshold"], D.symmetric_fixed_point(0.0, p), 3, 0, 1)
     assert (choice == 0).all()
-    assert np.allclose(traj[0, -1], M.U_REST, atol=0.005)
-
-
-def test_rest_state_matches_u_rest():
-    assert D.symmetric_fixed_point(0.0, D.params()) == pytest.approx(M.U_REST, abs=0.005)
+    assert np.allclose(traj[0, -1], D.symmetric_fixed_point(0.0, p), atol=1e-3)
 
 
 def test_difference_mode_destabilises_with_input():

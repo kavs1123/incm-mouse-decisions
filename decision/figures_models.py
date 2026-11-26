@@ -68,8 +68,8 @@ def plot_bifurcation():
     axes[1].plot(inputs, lam, color=LEFT)
     axes[1].axhline(0, color=INK_2, linewidth=0.8)
     axes[1].axvline(crossing, color=INK_2, linewidth=0.8, linestyle=":")
-    axes[1].annotate("stable: leaky\naccumulator", (0.1, lam.max() * 0.6), color=INK_2, fontsize=8)
-    axes[1].annotate("unstable: winner-\ntake-all", (crossing + 0.1, lam.min() * 0.5), color=INK_2, fontsize=8)
+    axes[1].annotate("stable:\nleaky accumulator", (0.03, lam.min() * 0.45), color=INK_2, fontsize=8)
+    axes[1].annotate("unstable:\nwinner-take-all", (1.05, lam.max() * 0.45), color=INK_2, fontsize=8)
     axes[1].annotate(f"λ = 0 at input {crossing:.2f}\n(perfect integrator)", (crossing + 0.03, lam.max() * 0.15),
                      color=INK, fontsize=8)
     axes[1].set(xlabel="symmetric input per pool", ylabel="λ  (1/s)",
