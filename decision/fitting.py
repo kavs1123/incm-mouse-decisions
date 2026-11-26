@@ -14,6 +14,7 @@ from scipy.optimize import differential_evolution
 from . import config as C
 from . import data
 from . import models as M
+from .system import disable_efficiency_mode
 
 BOUNDS = {
     "ddm": {"v_max": (0.1, 15.0), "gamma": (0.2, 10.0), "a": (0.2, 3.0), "z": (-0.8, 0.8),
@@ -114,7 +115,8 @@ def fit_all(mice=None, models=MODELS, workers=8, refit=False):
             for mouse in mice if (model, mouse) not in done]
     print(f"{time.strftime('%H:%M:%S')} {len(jobs)} fits to run, {len(done)} already in {path.name}",
           flush=True)
-    with ProcessPoolExecutor(workers) as pool:
+    disable_efficiency_mode()
+    with ProcessPoolExecutor(workers, initializer=disable_efficiency_mode) as pool:
         futures = {pool.submit(_fit_job, job): job for job in jobs}
         for i, future in enumerate(as_completed(futures), 1):
             row = future.result()
