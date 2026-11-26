@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import differential_evolution
+from scipy.optimize import differential_evolution, minimize
 
 from . import config as C
 from . import data
@@ -124,6 +124,78 @@ def fit_all(mice=None, models=MODELS, workers=8, refit=False):
             print(f"{time.strftime('%H:%M:%S')} [{i}/{len(jobs)}] {row['model']:9s} {row['mouse']:10s}"
                   f" LL {row['ll']:9.1f}  BIC {row['bic']:9.1f}  ({row['n_evals']} evals, "
                   f"{row['seconds'] / 60:.0f} min)", flush=True)
+    return load_fits()
+
+
+N_POLISH = 3000
+
+
+def polish_one(model, mouse, params, ll_before, maxfev=300, step_frac=0.1):
+    """Nelder-Mead from the DE optimum, at a larger simulation size.
+
+    Kept only if the re-scored likelihood (same scoring seed as the DE result) improves.
+    """
+    trials = fit_trials(data.load_trials())
+    obj = Objective(model, trials[trials.mouse == mouse], data.load_drive(), n_sim=N_POLISH)
+    bounds = np.array(list(BOUNDS[model].values()))
+    x0 = np.array([params[k] for k in obj.names])
+    step = step_frac * (bounds[:, 1] - bounds[:, 0])
+    # step towards the middle of the range so a parameter at its bound still moves
+    direction = np.where(x0 + step <= bounds[:, 1], 1.0, -1.0)
+    simplex = [x0] + [x0 + np.eye(len(x0))[i] * step * direction for i in range(len(x0))]
+    start = time.perf_counter()
+    res = minimize(obj, x0, method="Nelder-Mead", bounds=bounds,
+                   options={"initial_simplex": np.array(simplex), "maxfev": maxfev,
+                            "xatol": 1e-3, "fatol": 0.5})
+    new = obj.params(res.x)
+    ll_new = obj.log_likelihood(new, N_SCORE, seed=C.SEED + 10_000)
+    better = ll_new > ll_before
+    return {"model": model, "mouse": mouse, "params": new if better else params,
+            "ll": ll_new if better else ll_before, "ll_before": ll_before, "ll_polish": ll_new,
+            "polished": better, "polish_evals": res.nfev,
+            "polish_seconds": round(time.perf_counter() - start, 1)}
+
+
+def _polish_job(job):
+    return polish_one(*job)
+
+
+def polish_all(workers=10, step_frac=0.1):
+    """Refine every saved fit in place, starting from the current fits.csv.
+
+    Can be run repeatedly; the original DE-only table is kept once as fits_de.csv.
+    """
+    path = C.TABLES / "fits.csv"
+    backup = C.TABLES / "fits_de.csv"
+    if not backup.exists():
+        backup.write_bytes(path.read_bytes())
+    fits = pd.read_csv(path)
+    fits["params"] = fits.params.map(json.loads)
+    if "ll_de" not in fits:
+        fits["ll_de"] = fits.ll
+    jobs = [(r.model, r.mouse, r.params, r.ll, 300, step_frac) for r in fits.itertuples()]
+    print(f"{time.strftime('%H:%M:%S')} polishing {len(jobs)} fits (step {step_frac:.0%} of range)",
+          flush=True)
+    rows = []
+    disable_efficiency_mode()
+    with ProcessPoolExecutor(workers, initializer=disable_efficiency_mode) as pool:
+        futures = [pool.submit(_polish_job, job) for job in jobs]
+        for i, future in enumerate(as_completed(futures), 1):
+            r = future.result()
+            rows.append(r)
+            print(f"{time.strftime('%H:%M:%S')} [{i}/{len(jobs)}] {r['model']:9s} {r['mouse']:10s}"
+                  f" LL {r['ll_before']:9.1f} -> {r['ll_polish']:9.1f}"
+                  f" {'kept' if r['polished'] else 'not better'} ({r['polish_seconds'] / 60:.0f} min)",
+                  flush=True)
+    polished = pd.DataFrame(rows).set_index(["model", "mouse"])
+    fits = fits.set_index(["model", "mouse"])
+    fits["polished"] = fits.get("polished", False) | polished["polished"]
+    for col in ("ll", "polish_evals"):
+        fits[col] = polished[col]
+    fits["params"] = polished["params"].map(json.dumps)
+    fits["aic"] = 2 * fits.k - 2 * fits.ll
+    fits["bic"] = fits.k * np.log(fits.n_trials) - 2 * fits.ll
+    fits.reset_index().to_csv(path, index=False)
     return load_fits()
 
 

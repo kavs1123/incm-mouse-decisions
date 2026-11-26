@@ -38,6 +38,12 @@ def cmd_fit(args):
     print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
 
 
+def cmd_polish(args):
+    from decision import fitting
+    fits = fitting.polish_all(workers=args.workers, step_frac=args.step)
+    print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
+
+
 def cmd_evaluate(args):
     from decision import results
     totals, ks, paths = results.evaluate()
@@ -75,6 +81,7 @@ COMMANDS = {
     "figures": (cmd_figures, "redraw data figures from processed files"),
     "models": (cmd_models, "simulator checks, phase planes and default-parameter predictions"),
     "fit": (cmd_fit, "fit DDM, LCA and attractor to each mouse (~1 h on 6 cores)"),
+    "polish": (cmd_polish, "refine every saved fit with Nelder-Mead (~20 min)"),
     "evaluate": (cmd_evaluate, "Part 3: BIC/KS comparison and fitted-model figures"),
     "neural": (cmd_neural, "Part 4: MOs trajectories, latencies and slow-manifold bridge"),
     "lesions": (cmd_lesions, "Part 5: in-silico lesions, zero contrast and decoders"),
@@ -89,6 +96,9 @@ def main():
         p = sub.add_parser(name, help=help_text)
         if name == "download":
             p.add_argument("--force", action="store_true")
+        if name == "polish":
+            p.add_argument("--workers", type=int, default=10)
+            p.add_argument("--step", type=float, default=0.1, help="first simplex step, fraction of range")
         if name == "fit":
             p.add_argument("--mice", help="comma-separated mouse names (default: all)")
             p.add_argument("--workers", type=int, default=8)
