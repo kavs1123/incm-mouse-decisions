@@ -150,11 +150,12 @@ def align(empirical, model):
     return disparity, e.reshape(shape), m.reshape(shape)
 
 
-def simulate_session(sid, params, traces, seed=C.SEED):
-    """Re-run one session's valid trials (their contrast pairs) through a fitted attractor.
+def simulate_session(sid, params, traces, seed=C.SEED, model="attractor"):
+    """Re-run one session's valid trials (their contrast pairs) through a fitted attractor or LCA.
 
     Returns trajectories on the data's time bins (trials, time, 2), model choices and RTs,
-    keeping only trials where the model also decided inside the RT window.
+    keeping only trials where the model also decided inside the RT window. LCA accumulators are
+    divided by 2 x threshold so that, like the attractor's u, the decision threshold sits at 0.5.
     """
     from . import models as M
     trials = data.load_trials()
@@ -165,8 +166,10 @@ def simulate_session(sid, params, traces, seed=C.SEED):
     trajs, choices, rts, cls, crs = [], [], [], [], []
     for i, ((cl, cr), g) in enumerate(tr.groupby(["contrast_left", "contrast_right"])):
         n = len(g)
-        choice, rt, traj = M.simulate("attractor", params, cl, cr, n, seed + i, traces,
+        choice, rt, traj = M.simulate(model, params, cl, cr, n, seed + i, traces,
                                       t_max=max(t_max, C.RT_MAX), n_record=n)
+        if model == "lca":
+            traj = traj / (2 * params["threshold"])
         rest = np.repeat(traj[:, :1], n_pre, axis=1)
         trajs.append(np.concatenate([rest, traj[:, :n_post]], axis=1))
         choices.append(choice)
@@ -181,12 +184,12 @@ def simulate_session(sid, params, traces, seed=C.SEED):
     return traj[keep], sim[keep].reset_index(drop=True)
 
 
-def model_condition_means(sessions, params_by_session, traces):
+def model_condition_means(sessions, params_by_session, traces, model="attractor"):
     """Model counterpart of pseudo_population: mean (u_L, u_R) per condition, (cond, time, 2)."""
     sums = np.zeros((len(CONDITIONS), len(window_bins()), 2))
     counts = np.zeros(len(CONDITIONS))
     for sid in sessions:
-        traj, sim = simulate_session(sid, params_by_session[sid], traces)
+        traj, sim = simulate_session(sid, params_by_session[sid], traces, model=model)
         for lab, tr in zip(condition_labels(sim), traj):
             if lab is not None:
                 k = CONDITIONS.index(lab)
@@ -195,16 +198,18 @@ def model_condition_means(sessions, params_by_session, traces):
     return sums / counts[:, None, None]
 
 
-def model_latencies(params_by_session, traces):
+def model_latencies(params_by_session, traces, model="attractor"):
     """Same test as session_latencies, on Poisson spikes from as many model units as were recorded."""
     from .decoders import model_spikes
     t = C.TIME[window_bins()]
     sessions = data.load_sessions().set_index("session")
     rows = []
     for sid, params in params_by_session.items():
-        traj, sim = simulate_session(sid, params, traces)
+        traj, sim = simulate_session(sid, params, traces, model=model)
         is_left = sim.response.to_numpy() == 1
         if len(sim) < 20 or is_left.all() or not is_left.any():
+            rows.append({"session": sid, "model_latency": np.nan, "model_n_trials": len(sim),
+                         "model_median_rt": np.nan})
             continue
         spks = model_spikes(traj, n_units=int(sessions.n_mos[sid])) / C.BIN
         spks = gaussian_filter1d(spks, SMOOTH_S / C.BIN, axis=-1)

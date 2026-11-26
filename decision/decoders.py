@@ -27,7 +27,8 @@ def sliding_accuracy(counts, labels, seed=C.SEED):
     acc = []
     for s in starts:
         X = counts[:, :, s:s + WIN_BINS].sum(axis=2)
-        acc.append(cross_val_score(clf, X, labels, cv=folds).mean())
+        # balanced accuracy: chance is 0.5 even when one class dominates
+        acc.append(cross_val_score(clf, X, labels, cv=folds, scoring="balanced_accuracy").mean())
     centres = t[starts] + (WIN_BINS * C.BIN) / 2
     return centres, np.array(acc)
 
@@ -43,13 +44,25 @@ def onset(centres, acc, n_trials, alpha=0.01, run=2):
     return np.nan
 
 
-def empirical():
+TARGETS = ("choice", "stimulus", "strength")
+
+
+def target_labels(trials, target):
+    """Trials to use and 0/1 labels: chose left; left contrast higher; |delta_c| >= 0.5."""
+    if target == "choice":
+        keep = trials.valid_rt.to_numpy()
+        return keep, (trials.response.to_numpy()[keep] == 1).astype(int)
+    keep = (trials.valid_rt & (trials.delta_c != 0)).to_numpy()
+    dc = trials.delta_c.to_numpy()[keep]
+    return keep, ((dc > 0) if target == "stimulus" else (np.abs(dc) >= 0.5)).astype(int)
+
+
+def empirical(target="choice"):
     trials = data.load_trials()
     curves, rows = [], []
     for sid in neural.mos_sessions():
         tr = trials[trials.session == sid].reset_index(drop=True)
-        keep = tr.valid_rt.to_numpy()
-        labels = (tr.response.to_numpy()[keep] == 1).astype(int)
+        keep, labels = target_labels(tr, target)
         if keep.sum() < 40 or min(labels.sum(), (1 - labels).sum()) < 10:
             continue
         counts = data.load_units(sid, "MOs")[:, keep][:, :, neural.window_bins()].transpose(1, 0, 2)

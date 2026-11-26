@@ -34,13 +34,14 @@ def cmd_models(args):
 def cmd_fit(args):
     from decision import fitting
     mice = args.mice.split(",") if args.mice else None
-    fits = fitting.fit_all(mice=mice, workers=args.workers, refit=args.refit)
+    fits = fitting.fit_all(mice=mice, workers=args.workers, refit=args.refit, lapse=args.lapse,
+                           table=args.table)
     print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
 
 
 def cmd_polish(args):
     from decision import fitting
-    fits = fitting.polish_all(workers=args.workers, step_frac=args.step)
+    fits = fitting.polish_all(workers=args.workers, step_frac=args.step, table=args.table)
     print(fits.groupby("model")[["ll", "aic", "bic"]].sum().round(1))
 
 
@@ -69,6 +70,58 @@ def cmd_lesions(args):
     print(f"saved {path}\nsaved {path2}")
 
 
+def cmd_extras(args):
+    import json
+    from decision import config, data, evaluation, extras, fitting
+    fits = fitting.load_fits()
+    only = set(args.only.split(",")) if args.only else None
+    summary = {}
+
+    def want(name):
+        return only is None or name in only
+
+    if want("group"):
+        pairwise, rfx = extras.group_stats(fits)
+        print(pairwise.round(3).to_string(), rfx.round(3).to_string(), sep="\n")
+        summary["group"] = {"pairwise": pairwise.to_dict("records"), "rfx": rfx.to_dict("records")}
+    if want("noise"):
+        _, pairs = extras.likelihood_noise(fits, workers=args.workers)
+        print(pairs.round(2).to_string())
+        summary["noise"] = pairs.to_dict("records")
+    if want("errors"):
+        table, s, _ = extras.slow_errors(data.load_trials(), evaluation.all_synthetic(fits))
+        print((table.set_index("mouse") * 1000).round(0).to_string(), s, sep="\n")
+        summary["slow_errors"] = s
+    if want("speed"):
+        _, s, _ = extras.trajectory_speed(fits)
+        print(s)
+        summary["trajectory_speed"] = s
+    if want("decoding"):
+        _, s, _ = extras.decoding(fits)
+        print(s)
+        summary["decoding_onsets"] = s
+    if want("neural"):
+        table, _ = extras.neural_models(fits)
+        print(table.round(3).to_string())
+        summary["neural_models"] = table.to_dict("records")
+    if want("bridge"):
+        _, s, _ = extras.bridge_test(fits)
+        print(s)
+        summary["bridge_reduced"] = s
+    if want("identifiability"):
+        corr, prof, _ = extras.identifiability(fits, workers=args.workers)
+        print(corr.round(2).to_string(), prof.round(1).to_string(), sep="\n")
+    path = config.TABLES / "extras_summary.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    path.write_text(json.dumps({**old, **summary}, indent=2, default=float))
+
+
+def cmd_recover(args):
+    from decision import fitting, recovery
+    confusion, detail, path = recovery.run(fitting.load_fits(), workers=args.workers)
+    print(confusion.to_string(), detail.round(1).to_string(), f"saved {path}", sep="\n")
+
+
 def cmd_all(args):
     for step in (cmd_figures, cmd_models, cmd_evaluate, cmd_neural, cmd_lesions):
         print(f"\n== {step.__name__[4:]}")
@@ -86,6 +139,9 @@ COMMANDS = {
     "neural": (cmd_neural, "Part 4: MOs trajectories, latencies and slow-manifold bridge"),
     "lesions": (cmd_lesions, "Part 5: in-silico lesions, zero contrast and decoders"),
     "all": (cmd_all, "every figure and table from existing fits (no refitting, ~10 min)"),
+    "extras": (cmd_extras, "follow-up analyses: group stats, likelihood noise, slow errors, speed, "
+                           "decoding, LCA vs MOs, bridge test, trade-offs (~30 min)"),
+    "recover": (cmd_recover, "model recovery on 3 mice (27 fits, ~3-4 h)"),
 }
 
 
@@ -96,6 +152,8 @@ def main():
         p = sub.add_parser(name, help=help_text)
         if name == "download":
             p.add_argument("--force", action="store_true")
+        if name in ("fit", "polish"):
+            p.add_argument("--table", default="fits.csv", help="CSV in results/tables to write")
         if name == "polish":
             p.add_argument("--workers", type=int, default=10)
             p.add_argument("--step", type=float, default=0.1, help="first simplex step, fraction of range")
@@ -103,6 +161,12 @@ def main():
             p.add_argument("--mice", help="comma-separated mouse names (default: all)")
             p.add_argument("--workers", type=int, default=8)
             p.add_argument("--refit", action="store_true", help="discard saved fits and start over")
+            p.add_argument("--lapse", action="store_true", help="give every model a lapse parameter")
+        if name in ("extras", "recover"):
+            p.add_argument("--workers", type=int, default=12)
+        if name == "extras":
+            p.add_argument("--only", help="comma-separated subset: group,noise,errors,speed,decoding,"
+                                          "neural,bridge,identifiability")
     args = parser.parse_args()
     start = time.perf_counter()
     COMMANDS[args.command][0](args)

@@ -23,9 +23,9 @@ def test_ddm_start_bias_shifts_choices():
 
 def test_lca_symmetric_input_is_unbiased_and_stronger_side_wins():
     flat = np.full(1500, 5.0)
-    choice, _ = M.lca_trials(flat, flat, 1.0, 1.0, 1.0, 1.0, 4000, 2)
+    choice, _, _ = M.lca_trials(flat, flat, 1.0, 1.0, 1.0, 1.0, 4000, 2)
     assert np.mean(choice == 1) == pytest.approx(0.5, abs=0.03)
-    choice, _ = M.lca_trials(flat + 3, flat, 1.0, 1.0, 1.0, 1.0, 4000, 2)
+    choice, _, _ = M.lca_trials(flat + 3, flat, 1.0, 1.0, 1.0, 1.0, 4000, 2)
     assert np.mean(choice == 1) > 0.7
 
 
@@ -44,3 +44,18 @@ def test_difference_mode_destabilises_with_input():
     assert D.difference_mode_rate(0.0, p) > 0
     assert D.difference_mode_rate(1.2, p) < 0
     assert len(D.stable_points(0.6, 0.6, p)) == 3
+
+
+def test_lapse_turns_trials_into_no_decisions():
+    import numpy as np
+    choice, rt, _ = M.simulate("ddm", {"v_max": 5.0, "a": 0.5, "lapse": 0.3}, 1.0, 0.0, 5000, 3)
+    assert np.mean(choice == 0) == pytest.approx(0.3, abs=0.03)
+    assert np.isnan(rt[choice == 0]).all()
+
+
+def test_lca_recording_does_not_change_choices():
+    import numpy as np
+    flat = np.full(800, 4.0)
+    a, rt_a, _ = M.lca_trials(flat + 1, flat, 1.0, 1.0, 1.0, 1.0, 300, 5)
+    b, rt_b, traj = M.lca_trials(flat + 1, flat, 1.0, 1.0, 1.0, 1.0, 300, 5, 0)
+    assert (a == b).all() and traj.shape == (0, 80, 2)

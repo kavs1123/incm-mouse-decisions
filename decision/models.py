@@ -33,25 +33,35 @@ def ddm_trials(v, a, z, sigma, n, t_max, seed, dt=DT):
 
 
 @njit(cache=True)
-def lca_trials(input_l, input_r, leak, inhibition, threshold, sigma, n, seed, dt=DT):
-    """input_l/input_r: drive per time step; their length sets t_max."""
+def lca_trials(input_l, input_r, leak, inhibition, threshold, sigma, n, seed, n_record=0,
+               record_every=10, dt=DT):
+    """input_l/input_r: drive per time step; their length sets t_max.
+
+    The first n_record trials run to the end and keep their (x_L, x_R) trajectory.
+    """
     np.random.seed(seed)
+    steps = input_l.shape[0]
     choice = np.zeros(n, np.int8)
     rt = np.full(n, np.nan)
+    traj = np.full((n_record, steps // record_every, 2), np.nan)
     noise = sigma * np.sqrt(dt)
     for i in range(n):
         xl = 0.0
         xr = 0.0
-        for k in range(input_l.shape[0]):
+        for k in range(steps):
             dl = (input_l[k] - leak * xl - inhibition * xr) * dt + noise * np.random.randn()
             dr = (input_r[k] - leak * xr - inhibition * xl) * dt + noise * np.random.randn()
             xl = max(0.0, xl + dl)
             xr = max(0.0, xr + dr)
-            if xl >= threshold or xr >= threshold:
+            if choice[i] == 0 and (xl >= threshold or xr >= threshold):
                 choice[i] = 1 if xl >= xr else -1
                 rt[i] = (k + 1) * dt
-                break
-    return choice, rt
+                if i >= n_record:
+                    break
+            if i < n_record and k % record_every == record_every - 1:
+                traj[i, k // record_every, 0] = xl
+                traj[i, k // record_every, 1] = xr
+    return choice, rt, traj
 
 
 @njit(cache=True)
@@ -146,7 +156,8 @@ def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0
         if model == "lca":
             il = p["i0"] + p["gain"] * dl + p["bias"]
             ir = p["i0"] + p["gain"] * dr
-            choice, rt = lca_trials(il, ir, p["leak"], p["inhibition"], p["threshold"], 1.0, n, seed)
+            choice, rt, traj = lca_trials(il, ir, p["leak"], p["inhibition"], p["threshold"], 1.0, n,
+                                          seed, n_record)
         elif model == "attractor":
             from .dynamics import symmetric_fixed_point
             gate = traces["gate"][:steps]
@@ -158,4 +169,9 @@ def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0
                 n, seed, n_record)
         else:
             raise ValueError(model)
-    return choice, rt + p["ter"], traj
+    rt = rt + p["ter"]
+    if p.get("lapse", 0.0) > 0:
+        lapsed = np.random.default_rng(seed + 7_919_993).random(n) < p["lapse"]
+        choice = np.where(lapsed, 0, choice).astype(np.int8)
+        rt = np.where(lapsed, np.nan, rt)
+    return choice, rt, traj
