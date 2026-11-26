@@ -22,10 +22,20 @@ def cmd_figures(args):
         print(f"saved {path}")
 
 
+def cmd_models(args):
+    from decision import data, figures_models, models
+    traces = models.drive_traces(data.load_drive(), 1.5)
+    for path in (figures_models.plot_ddm_check(), figures_models.plot_bifurcation(),
+                 figures_models.plot_phase_planes(traces),
+                 figures_models.plot_default_predictions(traces, data.load_trials())):
+        print(f"saved {path}")
+
+
 COMMANDS = {
     "download": (cmd_download, "fetch the Steinmetz files from OSF and verify checksums"),
     "preprocess": (cmd_preprocess, "build trial tables, filtered unit arrays and the VISp drive"),
     "figures": (cmd_figures, "redraw data figures from processed files"),
+    "models": (cmd_models, "simulator checks, phase planes and default-parameter predictions"),
 }
 
 

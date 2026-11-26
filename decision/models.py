@@ -96,3 +96,53 @@ def attractor_trials(input_l, input_r, tau, w_rec, w_inh, i0, theta, beta, sigma
                 traj[i, k // record_every, 0] = ul
                 traj[i, k // record_every, 1] = ur
     return choice, rt, traj
+
+
+DEFAULTS = {
+    "ddm": {"v_max": 3.0, "gamma": 2.0, "a": 0.8, "z": 0.0, "ter": 0.15},
+    "lca": {"i0": 0.0, "gain": 12.0, "leak": 0.0, "inhibition": 2.0, "threshold": 1.0,
+            "bias": 0.0, "ter": 0.15},
+    "attractor": {"tau": 0.08, "w_rec": 1.5, "w_inh": 2.0, "i0": 0.3, "theta": 1.5,
+                  "beta": 0.25, "j_sens": 1.0, "alpha": 0.5, "sigma": 1.0,
+                  "tau_noise": 0.02, "threshold": 0.5, "bias": 0.0, "ter": 0.15},
+}
+
+# both pools start at the no-stimulus fixed point, which is ~0.01 for the defaults
+U_REST = 0.01
+
+
+def drive_traces(drive, t_max, dt=DT):
+    """VISp contralateral drive per contrast, resampled to dt, scaled so the c=1 peak is 1."""
+    t = (np.arange(int(round(t_max / dt))) + 1) * dt
+    early = (drive["time"] > 0) & (drive["time"] < 0.3)
+    peak = drive["contra"][-1][early].max()
+    return {float(c): np.interp(t, drive["time"], drive["contra"][i] / peak)
+            for i, c in enumerate(drive["contrasts"])}
+
+
+def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0):
+    """Simulate one (c_L, c_R) condition. Returns choice, total RT (s) and recorded trajectories."""
+    from . import config as C
+    p = {**DEFAULTS[model], **params}
+    t_max = C.RT_MAX if t_max is None else t_max
+    t_decision = max(t_max - p["ter"], DT)
+    traj = None
+    if model == "ddm":
+        v = p["v_max"] * np.tanh(p["gamma"] * (cl - cr))
+        choice, rt = ddm_trials(v, p["a"], p["z"], 1.0, n, t_decision, seed)
+    else:
+        steps = int(round(t_decision / DT))
+        dl, dr = traces[float(cl)][:steps], traces[float(cr)][:steps]
+        if model == "lca":
+            il = p["i0"] + p["gain"] * dl + p["bias"]
+            ir = p["i0"] + p["gain"] * dr
+            choice, rt = lca_trials(il, ir, p["leak"], p["inhibition"], p["threshold"], 1.0, n, seed)
+        elif model == "attractor":
+            il = p["j_sens"] * (cl + p["alpha"] * dl) + p["bias"]
+            ir = p["j_sens"] * (cr + p["alpha"] * dr)
+            choice, rt, traj = attractor_trials(
+                il, ir, p["tau"], p["w_rec"], p["w_inh"], p["i0"], p["theta"], p["beta"],
+                p["sigma"], p["tau_noise"], p["threshold"], U_REST, n, seed, n_record)
+        else:
+            raise ValueError(model)
+    return choice, rt + p["ter"], traj
