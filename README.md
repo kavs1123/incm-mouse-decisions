@@ -89,16 +89,25 @@ points; Part 3 fits them to the data.
 [decision/fitting.py](decision/fitting.py). Every model is fitted to each mouse separately (10 mice)
 with the same objective, so log-likelihoods, AIC and BIC are directly comparable:
 
-- **Likelihood:** for each of the 16 (c_L, c_R) pairs, each trial falls into one of 20 cells
-  (left/right choice × the mouse's own RT deciles). Model cell probabilities come from 1,500
-  simulated trials per pair, conditioned on the model deciding within 100–1500 ms (the same filter
-  as the data), with +0.5 per cell so empty cells don't give log 0.
+- **Likelihood:** for each of the 16 (c_L, c_R) pairs, each trial falls into one of 21 cells:
+  left/right choice × the mouse's own RT deciles, or "no decision by 1.5 s" (a no-go, or a move
+  after 1.5 s in the direction of the recorded choice). Early (< 100 ms), direction-mismatched and
+  unmeasured moves are dropped (813 of 10,050 trials). Model cell probabilities come from 1,500
+  simulated trials per pair, with +0.5 per cell so empty cells don't give log 0.
+- **Why the no-decision cell:** a first version conditioned on the model deciding. Four fits then
+  found a loophole: a model that almost never decides gets near-uniform cell probabilities and
+  scores like a uniform guess, which beat some real fits. Counting no-decision trials closes this,
+  and makes every model account for how often mice don't respond (about 35% of fitted trials).
+  The DDM has no built-in way to stay at rest, so this part of the data favours models that do.
 - **Optimiser:** differential evolution (SciPy), fixed seeds (common random numbers), 40
   generations. Simulated likelihoods are not smooth, so gradient methods are unreliable.
 - **Scoring:** the best parameters are re-scored with 20,000 fresh simulated trials per pair.
   BIC = k ln n − 2 LL with n = the mouse's valid trials.
+- **Refinement:** every DE result is refined twice with Nelder-Mead (`python run.py polish`, then
+  `--step 0.2`), at 3,000 simulated trials per pair, and kept only if its re-scored likelihood
+  improves.
 - **Checks:** two-sample KS tests on correct and error RT distributions (data vs 10× simulated
-  trials), and out-of-sample no-go rates (no-go trials were never fitted).
+  trials).
 
 ## Neural benchmark and bridge (Part 4)
 

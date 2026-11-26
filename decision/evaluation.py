@@ -61,7 +61,8 @@ def curves(df, valid_only=True):
     """Pooled psychometric, chronometric and no-go curves for one dataset (real or synthetic)."""
     moved = df[df.valid_rt] if valid_only else df[df.response != 0]
     psy = moved.groupby("delta_c").response.apply(lambda r: np.mean(r == 1)).rename("p_left")
-    nogo = df.groupby("delta_c").response.apply(lambda r: np.mean(r == 0)).rename("p_nogo")
+    nodec = df.no_decision if "no_decision" in df else df.response == 0
+    nogo = nodec.groupby(df.delta_c).mean().rename("p_nogo")
     nz = moved[moved.delta_c != 0].assign(abs_dc=lambda d: d.delta_c.abs(), outcome=outcome)
     chrono = nz.groupby(["abs_dc", "outcome"]).rt.median().rename("rt_median").reset_index()
     return psy.reset_index(), nogo.reset_index(), chrono

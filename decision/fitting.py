@@ -1,7 +1,8 @@
 """Simulated binned-likelihood fits, shared by all three models so AIC/BIC are comparable.
 
-Each trial contributes P(choice, RT bin | c_L, c_R, decided within the RT window).
-Bins are the mouse's own RT deciles.
+Each trial falls in one of 2 x 10 + 1 cells per (c_L, c_R): left or right choice x the mouse's own
+RT deciles, or "no decision by 1.5 s" (no-go, or a matching move after 1.5 s). The extra cell stops
+a model from scoring well by almost never deciding, which a decided-only likelihood allows.
 """
 import json
 import time
@@ -31,8 +32,17 @@ N_FIT = 1500
 N_SCORE = 20000
 
 
+def no_decision(trials):
+    """No-go, or a move after the 1.5 s window in the direction of the recorded choice."""
+    late = (trials.response != 0) & (trials.rt > C.RT_MAX) & (trials.rt_direction == trials.response)
+    return (trials.response == 0) | late
+
+
 def fit_trials(trials):
-    return trials[trials.valid_rt].reset_index(drop=True)
+    """Valid-RT trials plus no-decision trials; early, mismatched or unmeasured moves are dropped."""
+    nodec = no_decision(trials)
+    keep = trials.valid_rt | nodec
+    return trials[keep].assign(no_decision=nodec[keep]).reset_index(drop=True)
 
 
 class Objective:
@@ -42,16 +52,22 @@ class Objective:
         self.n_sim = n_sim
         self.seed = seed
         self.traces = M.drive_traces(drive, C.RT_MAX)
-        self.edges = np.quantile(trials.rt, np.linspace(0, 1, N_BINS + 1))
+        decided = trials[~trials.no_decision]
+        self.edges = np.quantile(decided.rt, np.linspace(0, 1, N_BINS + 1))
         self.edges[0], self.edges[-1] = C.RT_MIN, C.RT_MAX + 1e-9
         self.conditions = sorted({(float(a), float(b))
                                   for a, b in zip(trials.contrast_left, trials.contrast_right)})
-        self.counts = np.zeros((len(self.conditions), 2, N_BINS))
+        self.counts = np.zeros((len(self.conditions), 2 * N_BINS + 1))
         for i, (cl, cr) in enumerate(self.conditions):
             t = trials[(trials.contrast_left == cl) & (trials.contrast_right == cr)]
-            for j, side in enumerate((1, -1)):
-                self.counts[i, j] = np.histogram(t.rt[t.response == side], self.edges)[0]
+            self.counts[i] = self._cells(t.response.to_numpy(), t.rt.to_numpy(),
+                                         t.no_decision.to_numpy())
         self.n_trials = int(self.counts.sum())
+
+    def _cells(self, choice, rt, nodec):
+        left = np.histogram(rt[(choice == 1) & ~nodec], self.edges)[0]
+        right = np.histogram(rt[(choice == -1) & ~nodec], self.edges)[0]
+        return np.concatenate([left, right, [nodec.sum()]])
 
     def params(self, x):
         return dict(zip(self.names, map(float, x)))
@@ -60,11 +76,12 @@ class Objective:
         probs = np.empty_like(self.counts)
         for i, (cl, cr) in enumerate(self.conditions):
             choice, rt, _ = M.simulate(self.model, params, cl, cr, n, seed + i, self.traces)
-            for j, side in enumerate((1, -1)):
-                probs[i, j] = np.histogram(rt[choice == side], self.edges)[0]
+            # model decisions before 100 ms have no data counterpart (early moves are dropped)
+            keep = (choice == 0) | (rt >= C.RT_MIN)
+            probs[i] = self._cells(choice[keep], rt[keep], (choice[keep] == 0) | (rt[keep] > C.RT_MAX))
         # +0.5 per cell keeps log finite when the model never lands in a cell
         probs += 0.5
-        return probs / probs.sum(axis=(1, 2), keepdims=True)
+        return probs / probs.sum(axis=1, keepdims=True)
 
     def log_likelihood(self, params, n=None, seed=None):
         probs = self.cell_probs(params, n or self.n_sim, self.seed if seed is None else seed)

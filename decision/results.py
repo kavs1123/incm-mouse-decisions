@@ -73,7 +73,7 @@ def plot_comparison(trials, synth, delta):
     ax.set(xlabel="ΔBIC vs DDM  (negative = better than DDM)", title="Model comparison per mouse")
     ax.legend(loc="lower right")
 
-    real_psy, real_nogo, real_chrono = E.curves(trials)
+    real_psy, real_nogo, real_chrono = E.curves(trials.assign(no_decision=Fi.no_decision(trials)))
     axes[1].plot(real_psy.delta_c, real_psy.p_left, "o", color=INK, label="mice", zorder=3)
     axes[3].plot(real_nogo.delta_c, real_nogo.p_nogo, "o", color=INK, label="mice", zorder=3)
     for kind, marker in (("correct", "o"), ("error", "s")):
@@ -90,7 +90,8 @@ def plot_comparison(trials, synth, delta):
             axes[2].plot(d.abs_dc, d.rt_median * 1000, style, color=color)
     axes[1].set(xlabel="$c_L - c_R$", ylabel="P(left | moved)", title="Choices")
     axes[2].set(xlabel="|$c_L - c_R$|", ylabel="median RT (ms)", title="RT: correct (—) and error (--)")
-    axes[3].set(xlabel="$c_L - c_R$", ylabel="P(no-go)", title="No-go (not fitted)", ylim=(0, 1))
+    axes[3].set(xlabel="$c_L - c_R$", ylabel="P(no decision by 1.5 s)", title="No decision (fitted)",
+                ylim=(0, 1))
     axes[1].legend()
     axes[2].legend(fontsize=7)
     fig.suptitle("Fitted models vs mice: 10 mice, 10x simulated trials per real trial, valid-RT trials "
@@ -304,7 +305,7 @@ def plot_lesions(sweeps, coact, zero):
     ax.plot(zero.data_p_nogo, zero.model_p_nogo, "o", color=MODEL_COLORS["attractor"])
     ax.plot([0, 1], [0, 1], color=INK_2, linewidth=0.8)
     ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="mouse P(no-go) at (0, 0)", ylabel="model P(no-go) at (0, 0)",
-           title="Zero contrast: no-go (not fitted)")
+           title="Zero contrast: no-go")
     fig.suptitle("In-silico perturbations of each mouse's fitted attractor (mean ± SEM over 10 mice); "
                  "right column: one dot per mouse", x=0.01, ha="left", color=INK_2, fontsize=9)
     fig.tight_layout()
@@ -321,6 +322,9 @@ def decoder_comparison(fits=None):
     for sid, p in by_session.items():
         traj, sim = N.simulate_session(sid, p, traces)
         labels = (sim.response.to_numpy() == 1).astype(int)
+        if len(labels) < 40 or min(labels.sum(), len(labels) - labels.sum()) < 10:
+            rows.append({"session": sid, "model_onset": np.nan, "model_peak": np.nan})
+            continue
         spikes = Dc.model_spikes(traj, n_units=int(sessions.n_mos[sid]))
         _, acc = Dc.sliding_accuracy(spikes, labels)
         model_curves.append(acc)
@@ -328,6 +332,7 @@ def decoder_comparison(fits=None):
                      "model_peak": float(acc.max())})
     table = _table(emp_rows.merge(pd.DataFrame(rows), on="session"), "decoders")
     return table, plot_decoders(centres, emp, np.array(model_curves), table)
+
 
 
 def plot_decoders(centres, emp, model, table):
