@@ -1,0 +1,98 @@
+"""Euler-Maruyama simulators for the DDM, LCA and two-pool attractor network.
+
+Choices: +1 left, -1 right, 0 no bound/threshold reached before t_max.
+RTs are decision times in seconds; callers add non-decision time.
+"""
+import numpy as np
+from numba import njit
+
+DT = 0.001
+
+
+@njit(cache=True)
+def ddm_trials(v, a, z, sigma, n, t_max, seed, dt=DT):
+    """y(0) = z * a with z in (-1, 1); bounds at +a (left) and -a (right)."""
+    np.random.seed(seed)
+    choice = np.zeros(n, np.int8)
+    rt = np.full(n, np.nan)
+    steps = int(t_max / dt)
+    noise = sigma * np.sqrt(dt)
+    for i in range(n):
+        y = z * a
+        for k in range(steps):
+            y += v * dt + noise * np.random.randn()
+            if y >= a:
+                choice[i] = 1
+                rt[i] = (k + 1) * dt
+                break
+            if y <= -a:
+                choice[i] = -1
+                rt[i] = (k + 1) * dt
+                break
+    return choice, rt
+
+
+@njit(cache=True)
+def lca_trials(input_l, input_r, leak, inhibition, threshold, sigma, n, seed, dt=DT):
+    """input_l/input_r: drive per time step; their length sets t_max."""
+    np.random.seed(seed)
+    choice = np.zeros(n, np.int8)
+    rt = np.full(n, np.nan)
+    noise = sigma * np.sqrt(dt)
+    for i in range(n):
+        xl = 0.0
+        xr = 0.0
+        for k in range(input_l.shape[0]):
+            dl = (input_l[k] - leak * xl - inhibition * xr) * dt + noise * np.random.randn()
+            dr = (input_r[k] - leak * xr - inhibition * xl) * dt + noise * np.random.randn()
+            xl = max(0.0, xl + dl)
+            xr = max(0.0, xr + dr)
+            if xl >= threshold or xr >= threshold:
+                choice[i] = 1 if xl >= xr else -1
+                rt[i] = (k + 1) * dt
+                break
+    return choice, rt
+
+
+@njit(cache=True)
+def sigmoid(x, theta, beta):
+    return 1.0 / (1.0 + np.exp(-(x - theta) / beta))
+
+
+@njit(cache=True)
+def attractor_trials(input_l, input_r, tau, w_rec, w_inh, i0, theta, beta, sigma, tau_noise,
+                     threshold, u_start, n, seed, n_record=0, record_every=10, dt=DT):
+    """Rates are normalised to r / r_max, so threshold 0.5 = 30 Hz for r_max = 60 Hz.
+
+    Noise is an Ornstein-Uhlenbeck current with stationary s.d. sigma (Wong & Wang 2006);
+    white noise inside the sigmoid has no well-defined Euler limit.
+    The first n_record trials run to the end and keep their (u_L, u_R) trajectory.
+    """
+    np.random.seed(seed)
+    steps = input_l.shape[0]
+    choice = np.zeros(n, np.int8)
+    rt = np.full(n, np.nan)
+    traj = np.full((n_record, steps // record_every, 2), np.nan)
+    decay = dt / tau_noise
+    kick = sigma * np.sqrt(2.0 * dt / tau_noise)
+    for i in range(n):
+        ul = u_start
+        ur = u_start
+        nl = sigma * np.random.randn()
+        nr = sigma * np.random.randn()
+        for k in range(steps):
+            xl = w_rec * ul - w_inh * ur + input_l[k] + i0 + nl
+            xr = w_rec * ur - w_inh * ul + input_r[k] + i0 + nr
+            ul += dt / tau * (-ul + sigmoid(xl, theta, beta))
+            ur += dt / tau * (-ur + sigmoid(xr, theta, beta))
+            nl += -nl * decay + kick * np.random.randn()
+            nr += -nr * decay + kick * np.random.randn()
+            if choice[i] == 0 and (ul >= threshold or ur >= threshold):
+                choice[i] = 1 if ul >= ur else -1
+                rt[i] = (k + 1) * dt
+                if i >= n_record:
+                    break
+            if i < n_record and k % record_every == record_every - 1:
+                traj[i, k // record_every, 0] = ul
+                traj[i, k // record_every, 1] = ur
+    return choice, rt, traj
