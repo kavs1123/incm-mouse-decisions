@@ -1,0 +1,154 @@
+{
+  "trajectory_speed": {
+    "data": {
+      "n_sessions": 11,
+      "median_speed_ratio_strong_over_weak": 0.8947901061081958,
+      "wilcoxon_p": 0.0537109375,
+      "median_half_time_strong_ms": 114.99999999999999,
+      "median_half_time_weak_ms": 114.99999999999999
+    },
+    "attractor": {
+      "n_sessions": 11,
+      "median_speed_ratio_strong_over_weak": 1.314279714723187,
+      "wilcoxon_p": 0.0537109375,
+      "median_half_time_strong_ms": 125.0,
+      "median_half_time_weak_ms": 114.99999999999999
+    },
+    "lca": {
+      "n_sessions": 11,
+      "median_speed_ratio_strong_over_weak": 0.9151354213505561,
+      "wilcoxon_p": 0.0537109375,
+      "median_half_time_strong_ms": 84.99999999999997,
+      "median_half_time_weak_ms": 104.99999999999999
+    }
+  },
+  "slow_errors": {
+    "data_wilcoxon_p_vs_0": 0.00390625,
+    "data_mice_errors_slower": 9,
+    "ddm_median_ms": 6.250000000000005,
+    "ddm_wilcoxon_p_vs_data": 0.01953125,
+    "lca_median_ms": 171.5,
+    "lca_wilcoxon_p_vs_data": 0.322265625,
+    "attractor_median_ms": 42.499999999999986,
+    "attractor_wilcoxon_p_vs_data": 0.01953125,
+    "data_median_ms": 202.5
+  },
+  "bridge_reduced": {
+    "p_left_r": 0.9843784608278701,
+    "p_left_mean_abs_diff": 0.0729506987767931,
+    "rt_r": 0.6861533016173903,
+    "rt_median_abs_diff_ms": 114.00000000000001,
+    "p_decide_mean_abs_diff": 0.6829500000000001,
+    "v_eff_vs_ddm_drift_spearman_median": 0.9606760379651972
+  },
+  "group": {
+    "pairwise": [
+      {
+        "comparison": "attractor - ddm",
+        "total_delta_bic": -1300.356675885768,
+        "median_delta_bic": -121.03763992045447,
+        "mice_first_better": 10,
+        "n_mice": 10,
+        "wilcoxon_p": 0.001953125
+      },
+      {
+        "comparison": "lca - ddm",
+        "total_delta_bic": -377.74891571855346,
+        "median_delta_bic": -66.51744650941293,
+        "mice_first_better": 7,
+        "n_mice": 10,
+        "wilcoxon_p": 0.193359375
+      },
+      {
+        "comparison": "attractor - lca",
+        "total_delta_bic": -922.6077601672146,
+        "median_delta_bic": -57.12231751792069,
+        "mice_first_better": 8,
+        "n_mice": 10,
+        "wilcoxon_p": 0.02734375
+      }
+    ],
+    "rfx": [
+      {
+        "model": "ddm",
+        "expected_frequency": 0.07692330497094353,
+        "exceedance_p": 0.001575,
+        "protected_exceedance_p": 0.017436484636355207,
+        "bayes_omnibus_risk": 0.04781035784990643
+      },
+      {
+        "model": "lca",
+        "expected_frequency": 0.23057724796966753,
+        "exceedance_p": 0.032715,
+        "protected_exceedance_p": 0.04708767009290912,
+        "bayes_omnibus_risk": 0.04781035784990643
+      },
+      {
+        "model": "attractor",
+        "expected_frequency": 0.6924994470593889,
+        "exceedance_p": 0.96571,
+        "protected_exceedance_p": 0.9354758452707357,
+        "bayes_omnibus_risk": 0.04781035784990643
+      }
+    ]
+  },
+  "decoding_onsets": {
+    "choice": {
+      "onset": 0.10999999999999996,
+      "attractor_onset": 0.10999999999999996,
+      "lca_onset": 0.09000000000000005
+    },
+    "stimulus": {
+      "onset": 0.10999999999999996,
+      "attractor_onset": 0.10999999999999996,
+      "lca_onset": 0.09000000000000005
+    },
+    "strength": {
+      "onset": NaN,
+      "attractor_onset": 0.19000000000000003,
+      "lca_onset": NaN
+    }
+  },
+  "neural_models": [
+    {
+      "model": "attractor",
+      "procrustes_disparity": 0.21296520815912276,
+      "split_half_disparity": 0.04343233619091954,
+      "mean_dtw": 0.012638101449622605,
+      "data_latency_median_ms": 84.99999999999997,
+      "model_latency_median_ms": 65.00000000000006,
+      "latency_wilcoxon_p": 0.02734375,
+      "n_sessions": 11
+    },
+    {
+      "model": "lca",
+      "procrustes_disparity": 0.2662211193047949,
+      "split_half_disparity": 0.04343233619091954,
+      "mean_dtw": 0.012132305337387867,
+      "data_latency_median_ms": 84.99999999999997,
+      "model_latency_median_ms": 65.00000000000006,
+      "latency_wilcoxon_p": 0.0009765625,
+      "n_sessions": 11
+    }
+  ],
+  "noise": [
+    {
+      "comparison": "attractor - ddm",
+      "total_delta_bic": -1309.2286251399576,
+      "total_sd": 15.639870260326642,
+      "mice_where_sign_is_uncertain": 0
+    },
+    {
+      "comparison": "lca - ddm",
+      "total_delta_bic": -370.9353232260348,
+      "total_sd": 14.687169934670505,
+      "mice_where_sign_is_uncertain": 2
+    },
+    {
+      "comparison": "attractor - lca",
+      "total_delta_bic": -938.2933019139227,
+      "total_sd": 17.339937996546524,
+      "mice_where_sign_is_uncertain": 0
+    }
+  ]
+}

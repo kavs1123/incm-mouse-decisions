@@ -1,0 +1,66 @@
+c:\Users\kavis\Desktop\neural_modelling\project\decision\extras.py:396: RuntimeWarning: All-NaN slice encountered
+  "full_rt": np.nanmedian(full_rt), "reduced_rt": np.nanmedian(red_rt),
+        comparison  total_delta_bic  median_delta_bic  mice_first_better  n_mice  wilcoxon_p
+0  attractor - ddm        -6191.572          -536.991                 10      10       0.002
+1        lca - ddm        -7114.321          -639.625                 10      10       0.002
+2  attractor - lca          922.749            83.433                  2      10       0.037
+       model  expected_frequency  exceedance_p  protected_exceedance_p  bayes_omnibus_risk
+0        ddm               0.077         0.002                   0.020               0.054
+1        lca               0.688         0.963                   0.929               0.054
+2  attractor               0.235         0.035                   0.051               0.054
+        comparison  total_delta_bic  total_sd  mice_where_sign_is_uncertain
+0  attractor - ddm         -6186.89     27.00                             0
+1        lca - ddm         -7104.19     30.14                             0
+2  attractor - lca           917.30     24.87                             0
+            data   ddm    lca  attractor
+mouse                                   
+Cori       665.0 -18.0  277.0      163.0
+Forssmann  -35.0  15.0  188.0       78.0
+Hench      255.0  32.0  261.0      127.0
+Lederberg   40.0   NaN  135.0       14.0
+Moniz      455.0   8.0  318.0      102.0
+Muller     620.0 -89.0  283.0      162.0
+Radnitz    470.0  -8.0  264.0      161.0
+Richards   150.0 -12.0  318.0       91.0
+Tatum      110.0 -22.0  186.0      142.0
+Theiler     70.0   2.0  268.0      147.0
+{'data_wilcoxon_p_vs_0': np.float64(0.00390625), 'data_mice_errors_slower': 9, 'ddm_median_ms': -8.000000000000007, 'ddm_wilcoxon_p_vs_data': np.float64(0.0078125), 'lca_median_ms': 266.0, 'lca_wilcoxon_p_vs_data': np.float64(0.845703125), 'attractor_median_ms': 134.75, 'attractor_wilcoxon_p_vs_data': np.float64(0.10546875), 'data_median_ms': 202.5}
+{'data': {'n_sessions': 11, 'median_speed_ratio_strong_over_weak': 0.8947901061081958, 'wilcoxon_p': 0.0537109375, 'median_half_time_strong_ms': 114.99999999999999, 'median_half_time_weak_ms': 114.99999999999999}, 'attractor': {'n_sessions': 11, 'median_speed_ratio_strong_over_weak': 1.1246901152629323, 'wilcoxon_p': 0.1748046875, 'median_half_time_strong_ms': 94.99999999999997, 'median_half_time_weak_ms': 175.00000000000006}, 'lca': {'n_sessions': 11, 'median_speed_ratio_strong_over_weak': 0.783580436015489, 'wilcoxon_p': 0.0419921875, 'median_half_time_strong_ms': 75.00000000000007, 'median_half_time_weak_ms': 104.99999999999999}}
+{'choice': {'onset': 0.10999999999999996, 'attractor_onset': 0.09000000000000005, 'lca_onset': 0.09000000000000005}, 'stimulus': {'onset': 0.10999999999999996, 'attractor_onset': 0.1, 'lca_onset': 0.09000000000000005}, 'strength': {'onset': nan, 'attractor_onset': nan, 'lca_onset': nan}}
+       model  procrustes_disparity  split_half_disparity  mean_dtw  data_latency_median_ms  model_latency_median_ms  latency_wilcoxon_p  n_sessions
+0  attractor                 0.197                 0.043     0.012                    85.0                     65.0               0.001          11
+1        lca                 0.270                 0.043     0.012                    85.0                     55.0               0.002          11
+{'p_left_r': 0.9686109502940885, 'p_left_mean_abs_diff': 0.08040775905635306, 'rt_r': 0.5589609950856137, 'rt_median_abs_diff_ms': 35.50000000000001, 'p_decide_mean_abs_diff': 0.6500604166666667, 'v_eff_vs_ddm_drift_spearman_median': 0.9539891977937456}
+        j_sens  alpha  sigma  w_rec  w_inh    i0  bias   ter
+j_sens    1.00  -0.62   0.04   0.10  -0.78  0.60 -0.70  0.49
+alpha    -0.62   1.00  -0.22  -0.19   0.28 -0.52  0.47 -0.03
+sigma     0.04  -0.22   1.00   0.25   0.13 -0.04 -0.08  0.07
+w_rec     0.10  -0.19   0.25   1.00   0.08 -0.24 -0.01  0.04
+w_inh    -0.78   0.28   0.13   0.08   1.00 -0.44  0.72 -0.75
+i0        0.60  -0.52  -0.04  -0.24  -0.44  1.00 -0.67 -0.15
+bias     -0.70   0.47  -0.08  -0.01   0.72 -0.67  1.00 -0.36
+ter       0.49  -0.03   0.07   0.04  -0.75 -0.15 -0.36  1.00
+        mouse                   profile  value      ll  j_sens
+0   Lederberg  alpha (j_sens re-fitted)    0.0 -5062.3     1.6
+1   Lederberg  alpha (j_sens re-fitted)    0.2 -5108.8     1.3
+2   Lederberg  alpha (j_sens re-fitted)    0.5 -5132.8     0.9
+3   Lederberg  alpha (j_sens re-fitted)    1.0 -5158.7     0.7
+4   Lederberg  alpha (j_sens re-fitted)    1.5 -5175.7     0.6
+5   Lederberg  alpha (j_sens re-fitted)    2.0 -5178.8     0.4
+6       Hench  alpha (j_sens re-fitted)    0.0 -3339.5     0.6
+7       Hench  alpha (j_sens re-fitted)    0.2 -3302.5     0.5
+8       Hench  alpha (j_sens re-fitted)    0.5 -3278.9     0.5
+9       Hench  alpha (j_sens re-fitted)    1.0 -3246.4     0.4
+10      Hench  alpha (j_sens re-fitted)    1.5 -3232.8     0.4
+11      Hench  alpha (j_sens re-fitted)    2.0 -3226.0     0.3
+12  Lederberg        tau (others fixed)    0.0 -5718.8     1.6
+13  Lederberg        tau (others fixed)    0.1 -5226.5     1.6
+14  Lederberg        tau (others fixed)    0.1 -5051.9     1.6
+15  Lederberg        tau (others fixed)    0.1 -5270.4     1.6
+16  Lederberg        tau (others fixed)    0.1 -5894.1     1.6
+17      Hench        tau (others fixed)    0.0 -3764.5     0.3
+18      Hench        tau (others fixed)    0.1 -3327.7     0.3
+19      Hench        tau (others fixed)    0.1 -3219.6     0.3
+20      Hench        tau (others fixed)    0.1 -3365.4     0.3
+21      Hench        tau (others fixed)    0.1 -3738.2     0.3
+done in 927.7 s

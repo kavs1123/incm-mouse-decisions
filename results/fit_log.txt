@@ -1,0 +1,37 @@
+00:26:23 30 fits to run, 0 already in fits.csv
+01:26:51 [1/30] attractor Lederberg  LL   -5279.5  BIC   10619.2  (5248 evals, 60 min)
+01:46:17 [2/30] attractor Theiler    LL    -736.3  BIC    1518.8  (5248 evals, 80 min)
+02:23:00 [3/30] attractor Muller     LL   -1623.4  BIC    3299.6  (5248 evals, 117 min)
+02:27:09 [4/30] attractor Tatum      LL   -2213.3  BIC    4481.1  (5248 evals, 121 min)
+02:29:29 [5/30] attractor Cori       LL   -1521.9  BIC    3095.2  (5248 evals, 123 min)
+02:29:41 [6/30] attractor Hench      LL   -3228.0  BIC    6513.6  (5248 evals, 123 min)
+02:30:17 [7/30] attractor Forssmann  LL   -2305.7  BIC    4666.7  (5248 evals, 124 min)
+02:35:50 [8/30] attractor Richards   LL   -2389.8  BIC    4835.4  (5248 evals, 129 min)
+02:40:27 [9/30] attractor Radnitz    LL   -2015.2  BIC    4084.7  (5248 evals, 134 min)
+02:43:10 [10/30] lca       Cori       LL   -1470.2  BIC    2985.4  (5248 evals, 76 min)
+02:50:51 [11/30] attractor Moniz      LL   -1108.2  BIC    2266.9  (5248 evals, 144 min)
+03:10:22 [12/30] lca       Forssmann  LL   -2343.4  BIC    4735.1  (5248 evals, 84 min)
+03:14:49 [13/30] ddm       Cori       LL   -1807.3  BIC    3646.7  (2624 evals, 24 min)
+03:23:42 [14/30] lca       Lederberg  LL   -5006.7  BIC   10066.1  (5248 evals, 57 min)
+03:34:51 [15/30] ddm       Forssmann  LL   -2533.5  BIC    5101.6  (2624 evals, 24 min)
+03:37:18 [16/30] ddm       Lederberg  LL   -6106.9  BIC   12251.4  (2624 evals, 14 min)
+03:37:54 [17/30] lca       Theiler    LL    -734.3  BIC    1509.2  (5248 evals, 55 min)
+03:38:12 [18/30] ddm       Hench      LL   -3645.6  BIC    7327.2  (2624 evals, 23 min)
+03:40:49 [19/30] lca       Hench      LL   -3192.3  BIC    6435.0  (5248 evals, 78 min)
+03:51:47 [20/30] lca       Tatum      LL   -2167.7  BIC    4383.0  (5248 evals, 71 min)
+03:52:30 [21/30] lca       Muller     LL   -1620.8  BIC    3287.6  (5248 evals, 83 min)
+04:00:46 [22/30] lca       Radnitz    LL   -1971.7  BIC    3991.0  (5248 evals, 90 min)
+04:01:34 [23/30] ddm       Radnitz    LL   -2283.3  BIC    4600.6  (2624 evals, 24 min)
+04:01:39 [24/30] ddm       Tatum      LL   -2578.6  BIC    5191.3  (2624 evals, 21 min)
+04:02:08 [25/30] ddm       Richards   LL   -2731.3  BIC    5497.4  (2624 evals, 24 min)
+04:02:27 [26/30] ddm       Muller     LL   -1843.7  BIC    3720.3  (2624 evals, 25 min)
+04:02:45 [27/30] ddm       Moniz      LL   -1245.5  BIC    2522.6  (2624 evals, 28 min)
+04:03:45 [28/30] lca       Richards   LL   -2355.7  BIC    4760.1  (5248 evals, 88 min)
+04:04:58 [29/30] ddm       Theiler    LL    -829.4  BIC    1687.7  (2624 evals, 13 min)
+04:17:45 [30/30] lca       Moniz      LL   -1140.2  BIC    2324.5  (5248 evals, 108 min)
+                ll      aic      bic
+model                               
+attractor -22421.5  45003.0  45381.1
+ddm       -25605.1  51310.2  51546.6
+lca       -22003.0  44146.1  44477.0
+done in 13884.2 s

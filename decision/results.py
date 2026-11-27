@@ -273,7 +273,7 @@ def zero_contrast(fits, traces, n=4000):
 def plot_lesions(sweeps, coact, zero):
     fig, axes = plt.subplots(2, 4, figsize=(15, 6.4), sharex="col")
     titles = {"w_inh": "Inhibition knockdown", "w_rec": "Recurrent excitation", "sigma": "Noise"}
-    metrics = (("accuracy", "accuracy", LEFT, "-"), ("lapse", "lapse (errors, |Δc|≥0.75)", RIGHT, "-"),
+    metrics = (("accuracy", "accuracy", LEFT, "-"), ("lapse", "easy-trial errors (|Δc|≥0.75)", RIGHT, "-"),
                ("p_nogo", "P(no-go)", INK_2, "--"))
     for col, name in enumerate(("w_inh", "w_rec", "sigma")):
         ax, ax_rt = axes[0, col], axes[1, col]

@@ -1,0 +1,42 @@
+06:08:37 6 recovery fits to run (mice ['Lederberg', 'Hench', 'Richards'], lapse=True)
+06:24:07 [1/6] data from attractor Lederberg  fitted by ddm       BIC    8953.9 (15 min)
+06:27:45 [2/6] data from attractor Hench      fitted by ddm       BIC    5995.1 (19 min)
+06:56:16 [3/6] data from attractor Lederberg  fitted by lca       BIC    8614.9 (48 min)
+07:04:36 [4/6] data from attractor Lederberg  fitted by attractor BIC    8016.7 (56 min)
+07:18:35 [5/6] data from attractor Hench      fitted by lca       BIC    5871.0 (70 min)
+07:22:17 [6/6] data from attractor Hench      fitted by attractor BIC    5710.2 (74 min)
+winner     ddm  lca  attractor
+generator                     
+ddm          0    0          0
+lca          0    0          0
+attractor    0    0          2
+   generator      mouse     winner  bic_margin_true
+0  attractor      Hench  attractor            160.8
+1  attractor  Lederberg  attractor            598.2
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\extra_model_recovery.png
+done in 4424.5 s
+07:22:31 9 recovery fits to run (mice ['Lederberg', 'Hench', 'Richards'], lapse=True)
+08:02:10 [1/9] data from lca       Lederberg  fitted by lca       BIC    8861.7 (40 min)
+08:13:21 [2/9] data from lca       Lederberg  fitted by attractor BIC    8929.5 (51 min)
+08:15:11 [3/9] data from attractor Richards   fitted by ddm       BIC    4727.2 (13 min)
+08:27:20 [4/9] data from lca       Lederberg  fitted by ddm       BIC    9492.7 (14 min)
+08:28:19 [5/9] data from attractor Richards   fitted by attractor BIC    4605.2 (66 min)
+08:28:24 [6/9] data from lca       Hench      fitted by lca       BIC    6013.4 (66 min)
+08:30:00 [7/9] data from attractor Richards   fitted by lca       BIC    4651.1 (67 min)
+08:31:17 [8/9] data from lca       Hench      fitted by ddm       BIC    6288.4 (16 min)
+08:41:55 [9/9] data from lca       Hench      fitted by attractor BIC    6081.0 (79 min)
+winner     ddm  lca  attractor
+generator                     
+ddm          0    0          0
+lca          0    2          0
+attractor    0    0          3
+   generator      mouse     winner  bic_margin_true
+0  attractor      Hench  attractor            160.8
+1  attractor  Lederberg  attractor            598.2
+2  attractor   Richards  attractor             45.9
+3        lca      Hench        lca             67.6
+4        lca  Lederberg        lca             67.8
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\extra_model_recovery.png
+done in 4769.4 s
+08:42:10 12 recovery fits to run (mice ['Lederberg', 'Hench', 'Richards'], lapse=True)
+09:13:32 [1/12] data from ddm       Lederberg  fitted by lca       BIC    9526.0 (31 min)

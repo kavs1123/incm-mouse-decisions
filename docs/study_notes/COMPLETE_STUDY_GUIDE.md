@@ -7,6 +7,32 @@
 
 ---
 
+> **Updated after implementation (27 Nov 2026).** This guide was written for the proposal. The
+> project was then built and run, and some claims below turned out wrong or needed changing. They
+> are corrected in place (marked *Updated*), and new viva questions are at the end (Q6–Q12).
+> Full methods and every change from the proposal are in the project `README.md`.
+>
+> **Main results (10 mice, every model with a lapse parameter):**
+> * **Behaviour:** the attractor fits best: better than the DDM in 10/10 mice (Wilcoxon p = 0.002)
+>   and than the LCA in 8/10 (p = 0.027); protected exceedance probability 0.94. Total ΔBIC vs DDM:
+>   attractor −1300, LCA −378 (simulation-noise SD ≈ 15). LCA vs DDM is not significant (p = 0.19).
+> * **Without a lapse parameter** the LCA wins instead (8/10 mice), because omissions must then
+>   come from each model's own dynamics. Both versions are reported.
+> * **Model recovery:** simulated data from each model are recovered by the same pipeline (see Q9).
+> * **Slow errors:** mice errors are ~200 ms slower than correct choices. Only the LCA reproduces
+>   this (172 ms); attractor 42 ms, DDM 6 ms.
+> * **MOs:** choice activity diverges at ~85 ms (decoders ~110 ms), ~185 ms before movement. Model
+>   choice signals start ~20 ms early (65 ms). The attractor's trajectory shape is closer to MOs than
+>   the LCA's (Procrustes 0.21 vs 0.27; data split-half 0.04).
+> * **Bridge:** fitted circuits sit in the leaky regime (λ ≈ +4.5 to +10 /s at 0.5 vs 0.5
+>   contrast; one mouse unstable at −6). The 1-D reduction predicts choices (r = 0.98) and the
+>   DDM drift shape (ρ = 0.96) but not decision timing: commitment is a nonlinear, noise-driven
+>   escape, so "the attractor is a DDM" only holds near λ ≈ 0.
+> * **Lesions:** inhibition knockdown raises co-activation (0.2% → 26%) and easy-trial errors
+>   (4.9% → 9.3%) but *reduces* no-go trials (34% → 28%). It does not explain timeouts.
+
+---
+
 ## Table of Contents
 1. [From LIF and Hodgkin-Huxley to Rate-Coded Models](#1-from-lif-and-hodgkin-huxley-to-rate-coded-models)
 2. [The Biological Experiment & Dataset (Steinmetz et al., 2019)](#2-the-biological-experiment--dataset-steinmetz-et-al-2019)
@@ -201,6 +227,8 @@ Look at how the sign of $\lambda$ dictates the cognitive regime:
 ## 6. Simulation Protocols, Metrics & In-Silico Lesions
 
 ### 6.1 Numerical Integration: Euler-Maruyama Method
+*Updated:* in the attractor, the noise is an Ornstein-Uhlenbeck current (τ_noise = 20 ms) added to the input, not white noise inside Φ (white noise inside a nonlinearity has no proper Δt → 0 limit). The DDM and LCA use white noise. Rates are normalised, u = r / 60 Hz, so the 30 Hz threshold is u = 0.5.
+
 Standard Runge-Kutta or Euler methods assume smooth deterministic functions. Because our equations contain stochastic white noise ($dW$ or $\xi(t)$), we use the **Euler-Maruyama algorithm** ($\Delta t = 1\text{ ms}$):
 $$r_i(t + \Delta t) = r_i(t) + \frac{\Delta t}{\tau} \left[ -r_i(t) + \Phi(I_i^{\text{total}}(t)) \right] + \frac{\sigma \sqrt{\Delta t}}{\tau} \mathcal{N}(0, 1)$$
 
@@ -208,7 +236,7 @@ $$r_i(t + \Delta t) = r_i(t) + \frac{\Delta t}{\tau} \left[ -r_i(t) + \Phi(I_i^{
 * **Kolmogorov-Smirnov (KS) Test:** A non-parametric test comparing the cumulative distribution functions of simulated reaction times $P(T_{\text{RT}})$ against real mouse reaction times.
 * **Bayesian Information Criterion (BIC):** 
   $$\text{BIC} = k_{\text{params}} \ln(N_{\text{trials}}) - 2 \ln(\hat{L})$$
-  Penalizes models with too many free parameters to ensure LCA is truly better than DDM rather than merely overfitting.
+  Penalizes models with too many free parameters, so a model only wins if it fits better than its extra parameters can explain. *Updated:* all three models are scored with the same simulated binned likelihood (choice × RT decile, plus a "no decision by 1.5 s" cell), not PyDDM, because BIC is only comparable when every model uses the same likelihood.
 * **Dynamic Time Warping (DTW):**
   * We project real $\texttt{MOs}$ Neuropixels spike trains onto their top 3 Principal Components (PCA).
   * We project simulated firing rates $(r_L, r_R)$ onto the same axes.
@@ -219,11 +247,14 @@ To show true computational modeling rather than simple curve-fitting:
 1. **Inhibition Knockdown ($w_{\text{inh}} \to 0$):** 
    * Knocking down mutual inhibition prevents winner-take-all dynamics.
    * Both pools activate simultaneously ($r_L \approx r_R \approx \text{high}$).
-   * **Result:** Replicates mouse "timeout" and "lapse" trials where the animal fails to choose.
+   * ~~**Result:** Replicates mouse "timeout" and "lapse" trials where the animal fails to choose.~~
+   * *Updated result:* co-activation rises (0.2% → 26% of the time at 0.5 vs 0.5) and easy-trial errors double (4.9% → 9.3%), but no-go trials *fall* (34% → 28%) and RTs get faster. Without competition both pools rise freely and one still reaches threshold, so knockdown does **not** explain timeouts; it explains errors.
 2. **Excitation Titration ($w_{\text{rec}} \downarrow$):**
    * Decreasing recurrent self-excitation increases leakiness ($\lambda > 0$), impairing choice accuracy for low contrast differences.
+   * *Updated result:* the effect is a mild speed-accuracy trade-off. Lower w_rec gives slower RTs, slightly higher accuracy and more no-go trials; higher w_rec the reverse.
 3. **Noise Titration ($\sigma$ variations):**
    * Modulating noise explains the heavy right-skewed tail of mouse RT distributions.
+   * *Updated result:* more noise lowers accuracy (100% → 67% from ¼× to 2× the fitted σ), raises easy-trial errors and shortens RTs; less noise produces many more no-go trials.
 
 ---
 
@@ -250,6 +281,8 @@ To show true computational modeling rather than simple curve-fitting:
 > *Second, a Leaky Competing Accumulator and classic DDM.*  
 > *Third, following Wong and Wang, we mathematically project the 2D attractor system onto its 1D slow decision manifold to derive an explicit formula for effective drift and decay $\lambda$.*  
 > *We simulate these models using Euler-Maruyama numerical integration across 10,000 trials per condition, fit cognitive models via PyDDM, and benchmark neural trajectories against empirical PCA trajectories using Dynamic Time Warping."*
+>
+> *Updated (what was actually done):* 1,500 simulated trials per contrast pair during fitting, 3,000 for refinement and 20,000 for scoring; all three models fitted with the same simulated likelihood by differential evolution plus Nelder-Mead; PyDDM used only to validate the DDM simulator; trajectories compared with PCA, Procrustes and DTW.
 
 ### Slide 5: Novelty, References & Repositories
 > *"Our project provides distinct novelty beyond standard course assignments:*  
@@ -257,6 +290,8 @@ To show true computational modeling rather than simple curve-fitting:
 > *Second, it conducts a rigorous three-way statistical comparison using Bayesian Information Criterion (BIC) and Kolmogorov-Smirnov tests.*  
 > *Third, we perform in-silico circuit ablations—specifically knocking down mutual inhibition to explain mouse timeout and lapse errors.*  
 > *All code is built modularly in Python using NumPy, SciPy, and PyDDM, and will be maintained in a reproducible GitHub repository."*
+>
+> *Updated:* inhibition knockdown turned out to explain errors and co-activation, not timeouts (see 6.3). The code is a git repository with a `run.py` command for every step and a README; there are no notebooks.
 
 ### Slide 6: Timeline & Milestones
 > *"Our work plan is structured into three clear phases aligned with course milestones:*  
@@ -280,6 +315,8 @@ To show true computational modeling rather than simple curve-fitting:
 #### Q3: "Why do you need both DDM and LCA if you already have the biophysical attractor model?"
 > **Answer:**  
 > *"They operate at different levels of abstraction. The DDM and LCA are cognitive models historically used to fit behavioral reaction times and choices. By implementing both levels, we can evaluate whether the biological features present in the LCA (leak and mutual competition) make it closer to real mouse behavior, and we mathematically prove that the classic DDM is simply a special limiting case ($\lambda \approx 0$) of our biophysical attractor network."*
+>
+> *Updated answer:* the reduction shows the DDM is the λ ≈ 0 limit of the *linearised* attractor. But the fitted circuits are not at λ ≈ 0 (mostly +4.5 to +10 /s), and the linear 1-D model predicts their choices (r = 0.98) but not their decision timing, because commitment in the full network is a nonlinear noise-driven escape. So the DDM is a limiting case in theory, not a description of how these mice's circuits operate.
 
 #### Q4: "What happens if $w_{\text{rec}} + w_{\text{inh}}$ is too large?"
 > **Answer:**  
@@ -288,6 +325,31 @@ To show true computational modeling rather than simple curve-fitting:
 #### Q5: "Why did you use Euler-Maruyama instead of standard Runge-Kutta (RK4)?"
 > **Answer:**  
 > *"Standard numerical solvers like RK4 assume smooth, differentiable functions. Because our system includes intrinsic stochastic Langevin noise and Wiener processes ($dW_t$), the derivative is nowhere differentiable. The Euler-Maruyama method is the mathematically rigorous stochastic extension of the Euler method, scaling the noise increment by $\sqrt{\Delta t}$ as required by Ito calculus."*
+
+---
+
+### Final viva: questions about the results (added 27 Nov 2026)
+
+#### Q6: "Why does every model have a lapse parameter?"
+> *"Mice skip about 20% of trials even at full contrast, where the evidence is overwhelming, so those trials look like disengagement, not weak evidence; Steinmetz et al. describe engaged and disengaged states. Without a lapse term the DDM can only produce omissions by being very slow, so it was penalised for lacking a disengagement mechanism rather than for how it accumulates evidence. With one extra parameter for everyone, the comparison tests the accumulation dynamics. We report both versions: without lapse the LCA wins (its leak lets it stay at rest); with lapse the attractor wins."*
+
+#### Q7: "How did you make the likelihoods comparable across models?"
+> *"All three models use one simulated likelihood: for each contrast pair, each trial falls into left/right × the mouse's own RT deciles, or 'no decision by 1.5 s'. Our first version only counted trials where the mouse decided, and four fits exploited that: a model that almost never decides gets near-uniform probabilities and scored like a uniform guess. Adding the no-decision cell closed the loophole, and we refitted everything."*
+
+#### Q8: "How do you know the BIC differences aren't simulation noise?"
+> *"We re-scored every fit with five independent simulation seeds. The summed ΔBIC has an SD of about 15, against differences of 378 to 1300, and no mouse's attractor-vs-DDM or attractor-vs-LCA ranking flips within noise."*
+
+#### Q9: "Can your pipeline even tell the models apart?"
+> *"We ran model recovery: each fitted model generated synthetic data with the real trials of the three largest mice, and all three models were refitted with the same procedure. [Fill in from results/tables/recovery_confusion.csv.]"*
+
+#### Q10: "Where does the attractor fail?"
+> *"Three places. It under-produces slow errors (42 ms vs ~200 ms in mice; the LCA gets 172 ms). Its choice signal starts ~20 ms earlier than in MOs. And it predicts faster rise with stronger evidence, which MOs does not show. Its strengths are the overall behavioural fit, omissions at zero contrast, and the MOs trajectory shape."*
+
+#### Q11: "Is the attractor really a DDM in disguise?"
+> *"Only near λ ≈ 0. Our fitted circuits are leaky (λ ≈ +4.5 to +10 /s), so the undecided state is stable and decisions are noise-driven escapes over a barrier. The linear reduction gets the choice direction and the shape of the drift right, but it almost never decides on its own. That is a real result about the bridge's limits."*
+
+#### Q12: "What did the inhibition lesion show?"
+> *"Not what we predicted. Removing inhibition made both pools co-active (26% of the time) and doubled easy-trial errors, but reduced no-go trials, because without competition one pool still reaches threshold. So loss of inhibition predicts impulsive errors, not timeouts."*
 
 ---
 *End of Study Guide. You are fully prepared. Good luck with your presentation!*

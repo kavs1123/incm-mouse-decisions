@@ -1,0 +1,37 @@
+08:09:14 polishing 30 fits (step 10% of range)
+08:15:32 [1/30] lca       Lederberg  LL   -4773.3 ->   -4770.2 kept (6 min)
+08:16:59 [2/30] attractor Lederberg  LL   -4526.2 ->   -4526.0 kept (8 min)
+08:18:22 [3/30] attractor Theiler    LL    -713.5 ->    -713.0 kept (9 min)
+08:18:40 [4/30] ddm       Cori       LL   -1549.7 ->   -1536.8 kept (3 min)
+08:19:12 [5/30] lca       Cori       LL   -1442.6 ->   -1442.4 kept (10 min)
+08:19:48 [6/30] ddm       Forssmann  LL   -2342.9 ->   -2342.5 kept (3 min)
+08:20:02 [7/30] attractor Hench      LL   -3093.3 ->   -3068.1 kept (11 min)
+08:20:24 [8/30] attractor Radnitz    LL   -1935.5 ->   -1936.3 not better (11 min)
+08:20:35 [9/30] attractor Tatum      LL   -2067.1 ->   -2068.9 not better (11 min)
+08:21:17 [10/30] attractor Muller     LL   -1580.2 ->   -1580.0 kept (12 min)
+08:21:28 [11/30] ddm       Lederberg  LL   -4671.0 ->   -4677.6 not better (2 min)
+08:21:48 [12/30] ddm       Hench      LL   -3167.6 ->   -3168.0 not better (3 min)
+08:21:57 [13/30] attractor Richards   LL   -2261.6 ->   -2255.6 kept (13 min)
+08:23:24 [14/30] ddm       Muller     LL   -1650.4 ->   -1652.9 not better (3 min)
+08:23:24 [15/30] attractor Forssmann  LL   -2247.3 ->   -2245.1 kept (14 min)
+08:23:59 [16/30] ddm       Radnitz    LL   -1979.4 ->   -1974.4 kept (3 min)
+08:24:11 [17/30] attractor Cori       LL   -1469.1 ->   -1466.7 kept (15 min)
+08:24:13 [18/30] ddm       Richards   LL   -2277.8 ->   -2276.3 kept (3 min)
+08:24:29 [19/30] attractor Moniz      LL   -1103.8 ->   -1104.0 not better (15 min)
+08:25:20 [20/30] ddm       Tatum      LL   -2177.1 ->   -2177.8 not better (2 min)
+08:26:07 [21/30] ddm       Moniz      LL   -1147.6 ->   -1146.1 kept (5 min)
+08:26:11 [22/30] ddm       Theiler    LL    -769.6 ->    -766.3 kept (2 min)
+08:27:02 [23/30] lca       Tatum      LL   -2104.0 ->   -2099.4 kept (7 min)
+08:27:07 [24/30] lca       Theiler    LL    -733.2 ->    -732.0 kept (5 min)
+08:27:25 [25/30] lca       Hench      LL   -3115.6 ->   -3115.7 not better (9 min)
+08:29:02 [26/30] lca       Forssmann  LL   -2341.5 ->   -2336.2 kept (10 min)
+08:30:06 [27/30] lca       Muller     LL   -1605.6 ->   -1605.2 kept (8 min)
+08:30:43 [28/30] lca       Richards   LL   -2296.0 ->   -2290.6 kept (7 min)
+08:30:55 [29/30] lca       Radnitz    LL   -1930.2 ->   -1930.4 not better (7 min)
+08:34:05 [30/30] lca       Moniz      LL   -1139.3 ->   -1138.6 kept (10 min)
+                ll      aic      bic
+model                               
+attractor -20960.9  42101.7  42527.2
+ddm       -21708.6  43537.3  43820.9
+lca       -21460.4  43080.9  43459.0
+done in 1502.3 s

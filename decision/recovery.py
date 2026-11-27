@@ -17,7 +17,7 @@ from . import fitting as Fi
 from . import models as M
 from . import data
 from .figures_models import MODEL_NAMES
-from .plotting import INK, INK_2, save
+from .plotting import INK, save
 from .system import disable_efficiency_mode
 
 MODELS = ("ddm", "lca", "attractor")
@@ -57,12 +57,14 @@ def _job(job):
             "params": json.dumps(polished["params"])}
 
 
-def run(fits, workers=14, mice=None):
+def run(fits, workers=14, mice=None, generators=MODELS):
+    """Datasets are written once to results/recovery/ and reused, so a generator's data come from
+    whichever fit existed when it was first run."""
     path = C.TABLES / "recovery_fits.csv"
     DATASETS.mkdir(parents=True, exist_ok=True)
     mice = mice or recovery_mice(fits)
     lapse = "lapse" in fits.params.iloc[0]
-    for _, r in fits[fits.mouse.isin(mice)].iterrows():
+    for _, r in fits[fits.mouse.isin(mice) & fits.model.isin(generators)].iterrows():
         out = DATASETS / f"{r.model}_{r.mouse}.csv"
         if not out.exists():
             make_dataset(r.model, r.params, r.mouse).to_csv(out, index=False)
@@ -70,8 +72,8 @@ def run(fits, workers=14, mice=None):
     if path.exists():
         prev = pd.read_csv(path)
         done = set(zip(prev.generator, prev.mouse, prev.fit_model))
-    jobs = [(g, m, f, lapse) for f in ("attractor", "lca", "ddm") for g in MODELS for m in mice
-            if (g, m, f) not in done]
+    jobs = [(g, m, f, lapse) for f in ("attractor", "lca", "ddm") for g in generators for m in mice
+            if (g, m, f) not in done and (DATASETS / f"{g}_{m}.csv").exists()]
     print(f"{time.strftime('%H:%M:%S')} {len(jobs)} recovery fits to run (mice {mice}, lapse={lapse})", flush=True)
     disable_efficiency_mode()
     with ProcessPoolExecutor(workers, initializer=disable_efficiency_mode) as pool:

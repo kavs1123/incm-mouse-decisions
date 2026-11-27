@@ -1,0 +1,53 @@
+
+== figures
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part1_behaviour.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part1_visp_drive.png
+
+== models
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part2_ddm_check.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part2_bifurcation.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part2_phase_planes.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part2_default_predictions.png
+
+== evaluate
+            k       ll      aic      bic  delta_bic_vs_ddm  mice_best_bic ks_rejected_p<.05
+model                                                                                      
+ddm        60 -21707.1  43534.3  43817.9               0.0              0             17/20
+lca        80 -21451.0  43062.0  43440.1            -377.7              2             17/20
+attractor  90 -20956.1  42092.1  42517.5           -1300.4              8             17/20
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part3_model_comparison.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part3_rt_distributions.png
+
+== neural
+{'pca_explained': [0.251, 0.152, 0.081], 'procrustes_disparity': np.float64(0.213), 'split_half_disparity': np.float64(0.043), 'data_latency_median': np.float64(0.08499999999999996), 'model_latency_median': np.float64(0.07000000000000006)}
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part4_trajectories.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part4_bridge.png
+
+== lesions
+       mouse  model_p_nogo  data_p_nogo  model_p_left  data_p_left  n_data
+0  Lederberg         0.532        0.582         0.424        0.256     617
+1    Theiler         0.601        0.593         0.220        0.322     145
+2      Hench         0.617        0.721         0.576        0.598     312
+3      Tatum         0.666        0.758         0.671        0.636     227
+4       Cori         0.598        0.681         0.646        0.317     188
+5    Radnitz         0.619        0.644         0.436        0.311     253
+6   Richards         0.653        0.722         0.544        0.338     245
+7     Muller         0.649        0.607         0.801        0.617     239
+8  Forssmann         0.638        0.730         0.327        0.361     307
+9      Moniz         0.760        0.767         0.414        0.556     116
+                 session  n_trials  onset   peak  model_onset  model_peak
+0        Cori_2016-12-14       114   0.11  0.838         0.13       0.827
+1   Forssmann_2017-11-01       117    NaN  0.601         0.15       0.786
+2       Hench_2017-06-15       136   0.11  0.873         0.11       0.802
+3   Lederberg_2017-12-06       203   0.11  0.788         0.09       0.897
+4   Lederberg_2017-12-07       167   0.11  0.880         0.07       0.890
+5      Muller_2017-01-07       269   0.07  0.745         0.11       0.799
+6     Radnitz_2017-01-08       163   0.09  0.838         0.17       0.853
+7     Radnitz_2017-01-09       108   0.25  0.714         0.13       0.828
+8     Radnitz_2017-01-10       140   0.17  0.792         0.11       0.904
+9    Richards_2017-10-30       141   0.11  0.871         0.11       0.859
+10   Richards_2017-10-31       156   0.13  0.784         0.11       0.869
+11      Tatum_2017-12-08       105   0.13  0.900         0.11       0.940
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part5_lesions.png
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\part5_decoders.png
+done in 250.4 s

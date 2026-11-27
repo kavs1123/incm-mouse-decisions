@@ -5,6 +5,15 @@
 **Total Target Time:** **8 minutes 30 seconds** (leaves 1.5 minutes buffer for a 7–10 min presentation slot)  
 **Slide Deck:** `presentation.tex` (6 Slides total)
 
+> **Note (27 Nov 2026): this was the October *proposal* script.** Do not reuse these lines in the
+> final presentation without these corrections:
+> * "10,000 trials per contrast condition": actually 1,500 (fitting), 3,000 (refinement), 20,000 (scoring).
+> * "Fit the DDM and LCA via PyDDM": all three models use one simulated likelihood; PyDDM only checks the DDM simulator.
+> * "Inhibition knockdown explains timeouts": it explains errors and co-activation; no-go trials go *down*.
+> * "The circuit behaves identically to the DDM": only at λ ≈ 0; the fitted circuits are leaky (λ ≈ +4.5 to +10 /s).
+> * "Analysis notebooks": the project uses `run.py` commands and a README instead.
+> Final results and new viva answers: `docs/study_notes/COMPLETE_STUDY_GUIDE.md` (top box, Q6–Q12).
+
 ---
 
 ### Timing Breakdown at a Glance:
