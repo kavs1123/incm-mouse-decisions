@@ -6,9 +6,8 @@ Status: `[x]` done · `[~]` in progress · `[ ]` to do. Times are when each item
 - [x] No-lapse fits with the full likelihood (fit + 2 polish rounds + all figures) — 05:50
 - [x] No-lapse variant saved with all follow-up analyses (`results/nolapse/`) — 06:05
 - [x] **2.1** Lapse refit: 30 fits + 2 polish rounds — 09:02; now the main `fits.csv`
-- [~] **2.4** Model recovery (Lederberg, Hench, Richards × 3 generators × 3 fitted models = 27 fits)
-      — 15/27 done, 5/5 finished datasets recover their true model; last batch (DDM data, Richards LCA
-      data) running since 08:42
+- [x] **2.4** Model recovery (Lederberg, Hench, Richards × 3 generators × 3 fitted models = 27 fits)
+      — 09:59: 9/9 datasets recover their generating model (BIC margins 38–598)
 
 ## Analyses (`python run.py extras`) — final run on the lapse fits 09:12
 - [x] **1.1** Trajectory speed vs evidence strength
@@ -19,12 +18,12 @@ Status: `[x]` done · `[~]` in progress · `[ ]` to do. Times are when each item
 - [x] **2.3** Likelihood error bars (5 seeds, no refitting)
 - [x] **2.5** LCA vs MOs (trajectory shape, latency, decoders)
 - [x] **2.6** Parameter trade-offs (correlations, alpha and tau profiles)
-- [x] **2.7** Study notes and speech script corrected — 09:20 (Q9 recovery answer filled in when recovery ends)
+- [x] **2.7** Study notes and speech script corrected — 09:20; recovery answer (Q9) added 10:02
 
 ## Wrap-up
 - [x] All Part 1–5 figures and tables rebuilt on the lapse fits — 09:12
 - [x] README: lapse, recovery, follow-up analyses, variants, layout — 06:07
-- [~] Commit — main results committed 09:22 (`9a0898d`); recovery results to follow
+- [x] Commit — main results 09:22, recovery results 10:03
 
 ## Main results (lapse fits)
 - **Model comparison:** attractor best in 8/10 mice. Attractor vs DDM: 10/10 mice, Wilcoxon
@@ -46,6 +45,7 @@ Status: `[x]` done · `[~]` in progress · `[ ]` to do. Times are when each item
 - **Trade-offs:** across mice j_sens correlates with alpha (−0.71) and bias (−0.78); within a mouse
   alpha is identifiable (profiles differ by 100+ LL).
 - **Likelihood noise:** no mouse's attractor-vs-DDM or attractor-vs-LCA ranking is within noise.
+- **Model recovery:** perfect 3 × 3 confusion matrix on 9 datasets; LCA hardest to identify (margins 38–68).
 
 ## Not in this round (for later)
 - Report (~8 pages) and slides

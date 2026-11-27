@@ -18,7 +18,8 @@
 >   attractor −1300, LCA −378 (simulation-noise SD ≈ 15). LCA vs DDM is not significant (p = 0.19).
 > * **Without a lapse parameter** the LCA wins instead (8/10 mice), because omissions must then
 >   come from each model's own dynamics. Both versions are reported.
-> * **Model recovery:** simulated data from each model are recovered by the same pipeline (see Q9).
+> * **Model recovery:** 9/9 simulated datasets (3 mice × 3 generating models) were won by the
+>   model that generated them, with margins of 38–598 BIC (see Q9).
 > * **Slow errors:** mice errors are ~200 ms slower than correct choices. Only the LCA reproduces
 >   this (172 ms); attractor 42 ms, DDM 6 ms.
 > * **MOs:** choice activity diverges at ~85 ms (decoders ~110 ms), ~185 ms before movement. Model
@@ -340,7 +341,7 @@ To show true computational modeling rather than simple curve-fitting:
 > *"We re-scored every fit with five independent simulation seeds. The summed ΔBIC has an SD of about 15, against differences of 378 to 1300, and no mouse's attractor-vs-DDM or attractor-vs-LCA ranking flips within noise."*
 
 #### Q9: "Can your pipeline even tell the models apart?"
-> *"We ran model recovery: each fitted model generated synthetic data with the real trials of the three largest mice, and all three models were refitted with the same procedure. [Fill in from results/tables/recovery_confusion.csv.]"*
+> *"We ran model recovery: each fitted model generated synthetic data with the real trials of the three largest mice (Lederberg, Hench, Richards), and all three models were refitted to every dataset with the same procedure. All 9 datasets were won by the model that generated them, a perfect confusion matrix. The winning margins were 38–598 BIC points; the LCA was the hardest to identify (38–68), but every margin is well above the simulation noise of about 15. So the pipeline can tell the three models apart at this data size, and the attractor's win on the real data is not an artefact of the method."*
 
 #### Q10: "Where does the attractor fail?"
 > *"Three places. It under-produces slow errors (42 ms vs ~200 ms in mice; the LCA gets 172 ms). Its choice signal starts ~20 ms earlier than in MOs. And it predicts faster rise with stronger evidence, which MOs does not show. Its strengths are the overall behavioural fit, omissions at zero contrast, and the MOs trajectory shape."*

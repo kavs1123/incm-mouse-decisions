@@ -2,5 +2,9 @@ generator,mouse,winner,bic_margin_true
 attractor,Hench,attractor,160.8158862196915
 attractor,Lederberg,attractor,598.2084518913816
 attractor,Richards,attractor,45.858730612597356
+ddm,Hench,ddm,140.51178338979935
+ddm,Lederberg,ddm,354.2202020283494
+ddm,Richards,ddm,171.07829659499475
 lca,Hench,lca,67.64900003139792
 lca,Lederberg,lca,67.81127423680846
+lca,Richards,lca,37.58783017462156

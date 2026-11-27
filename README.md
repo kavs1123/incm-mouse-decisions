@@ -138,7 +138,10 @@ with the same objective, so log-likelihoods, AIC and BIC are directly comparable
 - **Model recovery** (`recover`): for the 3 mice with most trials, each fitted model simulates a
   synthetic dataset with the mouse's own trials; all three models are fitted to every dataset
   (DE with 30 generations, then one Nelder-Mead round) and BIC picks a winner. The confusion
-  matrix shows whether the pipeline can tell the models apart at this data size.
+  matrix shows whether the pipeline can tell the models apart at this data size. Datasets were
+  generated from the lapse fits as they became available (attractor data from the DE fits, the rest
+  after the first refinement round); they are saved in `results/recovery/`. Result: 9/9 datasets
+  recovered their generating model (BIC margins 38–598).
 - **Slow errors** (`extras`): per mouse, median error RT minus median correct RT, data vs each
   model's simulated trials.
 - **Parameter trade-offs** (`extras`): Spearman correlations of attractor parameters across mice,

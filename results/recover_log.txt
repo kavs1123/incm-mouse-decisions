@@ -40,3 +40,31 @@ saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\extra_mode
 done in 4769.4 s
 08:42:10 12 recovery fits to run (mice ['Lederberg', 'Hench', 'Richards'], lapse=True)
 09:13:32 [1/12] data from ddm       Lederberg  fitted by lca       BIC    9526.0 (31 min)
+09:20:44 [2/12] data from ddm       Lederberg  fitted by attractor BIC    9527.8 (38 min)
+09:32:55 [3/12] data from ddm       Hench      fitted by lca       BIC    6283.6 (51 min)
+09:33:15 [4/12] data from ddm       Richards   fitted by attractor BIC    4859.6 (51 min)
+09:37:56 [5/12] data from ddm       Lederberg  fitted by ddm       BIC    9171.8 (5 min)
+09:41:45 [6/12] data from lca       Richards   fitted by attractor BIC    4663.8 (59 min)
+09:42:04 [7/12] data from ddm       Hench      fitted by ddm       BIC    6094.0 (9 min)
+09:44:32 [8/12] data from ddm       Hench      fitted by attractor BIC    6234.5 (62 min)
+09:46:07 [9/12] data from ddm       Richards   fitted by ddm       BIC    4688.6 (8 min)
+09:49:34 [10/12] data from lca       Richards   fitted by ddm       BIC    4789.7 (8 min)
+09:50:58 [11/12] data from ddm       Richards   fitted by lca       BIC    4876.6 (37 min)
+09:58:58 [12/12] data from lca       Richards   fitted by lca       BIC    4626.2 (38 min)
+winner     ddm  lca  attractor
+generator                     
+ddm          3    0          0
+lca          0    3          0
+attractor    0    0          3
+   generator      mouse     winner  bic_margin_true
+0  attractor      Hench  attractor            160.8
+1  attractor  Lederberg  attractor            598.2
+2  attractor   Richards  attractor             45.9
+3        ddm      Hench        ddm            140.5
+4        ddm  Lederberg        ddm            354.2
+5        ddm   Richards        ddm            171.1
+6        lca      Hench        lca             67.6
+7        lca  Lederberg        lca             67.8
+8        lca   Richards        lca             37.6
+saved C:\Users\kavis\Desktop\neural_modelling\project\results\figures\extra_model_recovery.png
+done in 4614.2 s
