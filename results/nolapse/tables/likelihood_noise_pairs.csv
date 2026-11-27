@@ -1,0 +1,4 @@
+comparison,total_delta_bic,total_sd,mice_where_sign_is_uncertain
+attractor - ddm,-6186.894087541483,27.000980956856274,0
+lca - ddm,-7104.190526776954,30.136114958817796,0
+attractor - lca,917.2964392354718,24.8694090424932,0
