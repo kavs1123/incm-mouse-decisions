@@ -118,7 +118,10 @@ def cmd_extras(args):
 
 def cmd_recover(args):
     from decision import fitting, recovery
-    confusion, detail, path = recovery.run(fitting.load_fits(), workers=args.workers)
+    fits = fitting.load_fits(fitting.C.TABLES / args.table)
+    confusion, detail, path = recovery.run(
+        fits, workers=args.workers, mice=args.mice.split(",") if args.mice else None,
+        generators=tuple(args.generators.split(",")) if args.generators else recovery.MODELS)
     print(confusion.to_string(), detail.round(1).to_string(), f"saved {path}", sep="\n")
 
 
@@ -164,6 +167,10 @@ def main():
             p.add_argument("--lapse", action="store_true", help="give every model a lapse parameter")
         if name in ("extras", "recover"):
             p.add_argument("--workers", type=int, default=12)
+        if name == "recover":
+            p.add_argument("--table", default="fits.csv", help="fits to generate data from")
+            p.add_argument("--mice", help="comma-separated mice (default: 3 with most trials)")
+            p.add_argument("--generators", help="comma-separated generating models (default: all)")
         if name == "extras":
             p.add_argument("--only", help="comma-separated subset: group,noise,errors,speed,decoding,"
                                           "neural,bridge,identifiability")
