@@ -24,18 +24,34 @@ Every step is a subcommand of `run.py`. Run them from the project root with the 
 | 2. Preprocess | `python run.py preprocess` | ~30 s | `data/processed/`, `results/figures/part1_*.png` |
 | Redraw data figures | `python run.py figures` | ~5 s | `results/figures/part1_*.png` |
 | 3. Simulators | `python run.py models` | ~30 s | `results/figures/part2_*.png` |
-| 4. Fit models | `python run.py fit` | ~1 h (6 cores) | `results/tables/fits.csv` |
-| 5. Model comparison | `python run.py evaluate` | ~3 min | `part3_*.png`, `model_comparison.csv`, `ks_tests.csv`, `fitted_params.csv` |
-| 6. Neural benchmark | `python run.py neural` | ~2 min | `part4_*.png`, `choice_latency.csv`, `trajectory_dtw.csv`, `bridge.csv` |
-| 7. Lesions + decoders | `python run.py lesions` | ~5 min | `part5_*.png`, `lesion_*.csv`, `zero_contrast.csv`, `decoders.csv` |
-| Everything after fitting | `python run.py all` | ~10 min | all figures and tables |
-| Tests | `python -m pytest -q` | ~5 s | |
+| 4. Fit models | `python run.py fit --lapse --workers 10` | ~4–5 h | `results/tables/fits.csv` |
+| 5. Refine fits | `python run.py polish`, then `python run.py polish --step 0.2` | ~40 min each | updates `fits.csv` |
+| 6. Model comparison | `python run.py evaluate` | ~3 min | `part3_*.png`, `model_comparison.csv`, `ks_tests.csv`, `fitted_params.csv` |
+| 7. Neural benchmark | `python run.py neural` | ~2 min | `part4_*.png`, `choice_latency.csv`, `trajectory_dtw.csv`, `bridge.csv` |
+| 8. Lesions + decoders | `python run.py lesions` | ~5 min | `part5_*.png`, `lesion_*.csv`, `zero_contrast.csv`, `decoders.csv` |
+| 9. Follow-up analyses | `python run.py extras` | ~15 min | `extra_*.png`, `group_stats_*.csv`, `likelihood_noise*.csv`, `slow_errors.csv`, `trajectory_speed.csv`, `decoding_*.csv`, `neural_models.csv`, `bridge_reduced.csv`, `param_correlations.csv`, `profiles.csv`, `extras_summary.json` |
+| 10. Model recovery | `python run.py recover` | ~3–4 h | `extra_model_recovery.png`, `recovery_*.csv` |
+| Steps 6–8 together | `python run.py all` | ~10 min | Part 1–5 figures and tables |
+| Tests | `python -m pytest -q` | ~30 s | |
 
-`python run.py --help` lists every command. `fit` takes `--mice Cori,Hench` to fit a subset and
-`--workers N` to set parallelism (each worker needs ~200 MB of RAM).
+`python run.py --help` lists every command. Useful options:
 
-**For a live demo**, skip the hour-long fit: the fitted parameters are committed in
-`results/tables/fits.csv`, so `python run.py all` regenerates every result from them.
+- `fit`: `--lapse` adds the lapse parameter (used for the main results), `--mice Cori,Hench` fits a
+  subset, `--table name.csv` writes to another file, `--refit` starts over. Fits are saved as they
+  finish, so rerunning `fit` resumes after a crash.
+- `polish`: `--table name.csv`, `--step` (first Nelder-Mead step as a fraction of each range).
+- `extras`: `--only group,noise,errors,speed,decoding,neural,bridge,identifiability` runs a subset.
+- `--workers N` sets parallelism for `fit`, `polish`, `extras` and `recover` (each worker needs
+  ~200 MB of RAM).
+
+**For a live demo**, skip the fitting: the fitted parameters are committed in
+`results/tables/fits.csv`, so `python run.py all` (~10 min) or `python run.py extras --only errors`
+(~2 min) regenerates results from them.
+
+**Result variants:** `results/` holds the main results (models with a lapse parameter).
+`results/nolapse/` holds the same analyses without a lapse parameter, fitted from
+`results/tables/fits_nolapse.csv`. `results/tables/fits_conditional_likelihood.csv` keeps the first,
+flawed fits (decided-trials-only likelihood) for reference.
 
 ## Data
 
@@ -99,6 +115,12 @@ with the same objective, so log-likelihoods, AIC and BIC are directly comparable
   scores like a uniform guess, which beat some real fits. Counting no-decision trials closes this,
   and makes every model account for how often mice don't respond (about 35% of fitted trials).
   The DDM has no built-in way to stay at rest, so this part of the data favours models that do.
+- **Lapse parameter (main results):** mice skip ~20% of trials even at full contrast, which looks
+  like disengagement rather than weak evidence. Every model therefore gets one extra parameter,
+  the lapse probability λ: with probability λ a trial is a no-decision, otherwise the model runs as
+  normal. It is mixed into the cell probabilities analytically (`P' = (1 − λ) P + λ·[no-decision]`).
+  Results without it are kept in `results/nolapse/`: there, omissions can only come from each
+  model's own dynamics, which the attractor and LCA can produce and the DDM cannot.
 - **Optimiser:** differential evolution (SciPy), fixed seeds (common random numbers), 40
   generations. Simulated likelihoods are not smooth, so gradient methods are unreliable.
 - **Scoring:** the best parameters are re-scored with 20,000 fresh simulated trials per pair.
@@ -108,6 +130,19 @@ with the same objective, so log-likelihoods, AIC and BIC are directly comparable
   improves.
 - **Checks:** two-sample KS tests on correct and error RT distributions (data vs 10× simulated
   trials).
+- **Group statistics** (`extras`): Wilcoxon signed-rank tests on per-mouse ΔBIC, and random-effects
+  Bayesian model selection (Stephan et al. 2009; Rigoux et al. 2014) with log evidence ≈ −BIC/2,
+  reporting expected model frequencies and (protected) exceedance probabilities.
+- **Simulation noise** (`extras`): each final fit is re-scored with 5 independent simulation seeds
+  (no refitting); the spread gives standard deviations for every log-likelihood and ΔBIC.
+- **Model recovery** (`recover`): for the 3 mice with most trials, each fitted model simulates a
+  synthetic dataset with the mouse's own trials; all three models are fitted to every dataset
+  (DE with 30 generations, then one Nelder-Mead round) and BIC picks a winner. The confusion
+  matrix shows whether the pipeline can tell the models apart at this data size.
+- **Slow errors** (`extras`): per mouse, median error RT minus median correct RT, data vs each
+  model's simulated trials.
+- **Parameter trade-offs** (`extras`): Spearman correlations of attractor parameters across mice,
+  a profile over α (with J_sens re-fitted) and over the fixed τ, for the two largest mice.
 
 ## Neural benchmark and bridge (Part 4)
 
@@ -128,14 +163,22 @@ with the same objective, so log-likelihoods, AIC and BIC are directly comparable
 - **Bridge:** the reduction's λ is checked against λ measured from small perturbations of the
   full nonlinear network, then evaluated at each mouse's fitted operating point and compared
   with the LCA's leak − inhibition.
+- **Bridge test** (`extras`): the reduced 1-D model (time-varying λ(t), drift and threshold from
+  the linearisation, same noise) is simulated for every mouse and contrast pair and compared with
+  the full network's choices, RTs and decision rates; its drift is compared with the fitted DDM's.
+- **LCA vs MOs** (`extras`): the same trajectory (Procrustes, DTW) and latency tests are run on the
+  fitted LCA, whose two accumulators are scaled so its threshold sits at 0.5 like the attractor's.
+- **Trajectory speed** (`extras`): per session, the peak rate at which L and R trials separate on
+  the choice axis, for strong vs weak evidence, in MOs and in both models.
 
 ## Lesions and decoders (Part 5)
 
 [decision/lesions.py](decision/lesions.py), [decision/decoders.py](decision/decoders.py).
 Each mouse's fitted attractor is perturbed: w_inh × (1 … 0), w_rec × (0.7 … 1.3),
 σ × (0.25 … 2), plus the zero-contrast (0, 0) condition, whose no-go rate and side bias were not
-fitted. Sliding-window logistic-regression decoders (50 ms windows, 5-fold CV) predict choice
-from real MOs spikes and from model spikes. They are used only to compare model and data.
+fitted. Sliding-window logistic-regression decoders (50 ms windows, 5-fold CV, balanced accuracy
+so chance is 0.5) predict choice, stimulus side and evidence strength from real MOs spikes and from
+attractor and LCA spikes. They are used only to compare models with data.
 
 ## Changes from the proposal
 
@@ -148,16 +191,34 @@ from real MOs spikes and from model spikes. They are used only to compare model 
 | PyDDM maximum likelihood | Same binned simulated likelihood for all models; PyDDM used to validate the DDM simulator | BIC is only comparable if every model uses the same likelihood |
 | PCA and dPCA | PCA plus a targeted choice axis | Simpler, and enough for 4 conditions |
 | Spike window −0.5 to 1.0 s | Data run to 2.0 s; analyses use −0.1 to 0.4 s (neural) and RT ≤ 1.5 s | Window covers the decision |
+| τ, θ_act, β_act listed as parameters | Fixed (τ = 80 ms, θ = 1.5, β = 0.25); 8 attractor parameters fitted | Keeps the attractor's parameter count close to the others; τ profile in `extras` |
+| No disengagement mechanism | Lapse probability for every model | Mice skip ~20% of easy trials; see "Lapse parameter" |
+| 10,000 trials per condition | 1,500 (fitting), 3,000 (refinement), 20,000 (scoring) | Fitting cost; scoring noise is measured explicitly |
 
 ## Layout
 
 ```
-decision/        project package (config, data, models, plotting)
-tests/           pytest checks
-run.py           command-line entry point for every step
-data/            raw and processed data (not in git; recreate with run.py)
-results/         figures and tables
-docs/            proposal, presentation and notes
+decision/
+  config.py        paths, constants, preprocessing choices
+  data.py          download, preprocessing, VISp drive, behavioural summaries
+  models.py        DDM, LCA and attractor simulators (Numba)
+  dynamics.py      attractor fixed points and linearisation
+  bridge.py        slow-manifold reduction (lambda, effective drift)
+  fitting.py       likelihood, differential evolution, Nelder-Mead refinement
+  evaluation.py    synthetic datasets, KS tests, behavioural curves
+  neural.py        MOs pseudo-population, PCA, latency, model trajectories
+  decoders.py      sliding-window decoders
+  lesions.py       in-silico perturbations
+  recovery.py      model recovery
+  extras.py        follow-up analyses (group stats, noise, slow errors, speed, bridge test, ...)
+  results.py       Part 3-5 tables and figures
+  figures_*.py, plotting.py, system.py
+tests/             pytest checks
+run.py             command-line entry point for every step
+data/              raw and processed data (not in git; recreate with run.py)
+results/           main figures, tables and logs; results/nolapse/ = no-lapse variant
+docs/              proposal, presentation and notes
+CHECKLIST.md       progress on the final improvement round
 ```
 
 ## Acknowledgements

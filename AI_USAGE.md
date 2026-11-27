@@ -17,11 +17,16 @@ The course requires disclosure of generative AI use. This file records it.
   `run.py` and the README.
 - Flagged problems in the original proposal and proposed fixes (see "Changes from the proposal"
   in the README), for example the zero-latency sensory input and the noise formulation.
+- Found and fixed a flaw in its own first likelihood (models could score well by almost never
+  deciding), added the lapse parameter, and wrote the model-recovery, group-statistics,
+  simulation-noise and follow-up analyses (`decision/recovery.py`, `decision/extras.py`).
 
 **Decisions I made:** model choice and research questions (from my proposal); mirroring the
 contralateral VISp response because only the left hemisphere was recorded; the reaction-time
 filter (100–1500 ms, direction matching the choice); fitting left/right choices only and
-analysing no-go trials separately; accepting the proposed fixes above.
+analysing no-go trials separately (later replaced, at my choice, by a likelihood that includes
+no-decision trials); adding a lapse parameter and keeping the no-lapse results as a variant;
+choosing which follow-up analyses to run; accepting the proposed fixes above.
 
 **My responsibility:** I reviewed the code and results, and I can explain the modelling choices,
 code and results.
