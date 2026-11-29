@@ -116,6 +116,51 @@ def cmd_extras(args):
     path.write_text(json.dumps({**old, **summary}, indent=2, default=float))
 
 
+def cmd_rigor(args):
+    import json
+
+    import numpy as np
+
+    from decision import config, fitting, rigor
+    fits = fitting.load_fits()
+    only = set(args.only.split(",")) if args.only else {"params", "recovery", "criteria", "absolute", "individual"}
+    summary = {}
+    if "params" in only:
+        dist, strong, _ = rigor.parameter_report(fits)
+        print(dist[dist.n_at_bound > 0][["model", "parameter", "n_at_bound", "mice_at_bound"]].to_string())
+        print(strong.round(2).to_string())
+        summary["params_at_bound"] = dist[dist.n_at_bound > 0][["model", "parameter", "n_at_bound"]].to_dict("records")
+        summary["strong_param_correlations"] = strong.to_dict("records")
+    if "recovery" in only:
+        rec = rigor.recovery_parameters(fits)
+        agg = rec.groupby(["model", "parameter"]).error_frac_of_range.agg(lambda e: float(np.abs(e).mean()))
+        print(rec.truth_source.value_counts().to_string(), agg.round(3).to_string(), sep="\n")
+        summary["param_recovery_existing_mean_abs_error_frac"] = agg.reset_index().to_dict("records")
+    if "criteria" in only:
+        for crit, (conf, inv) in rigor.model_recovery_criteria().items():
+            print(f"{crit} confusion", conf.to_string(), f"{crit} inversion", inv.round(2).to_string(), sep="\n")
+            summary[f"recovery_confusion_{crit}"] = conf.to_dict()
+    if "absolute" in only:
+        _, s = rigor.absolute_fit(fits)
+        print(s.round(3).to_string())
+        summary["absolute_fit"] = s.reset_index().to_dict("records")
+    if "individual" in only:
+        table, _ = rigor.individual_differences(fits)
+        print(table.round(3).to_string())
+        summary["individual_differences"] = table.to_dict("records")
+    if "multistart" in only:
+        _, s, _ = rigor.multistart(fits, workers=args.workers)
+        print(s)
+        summary["multistart"] = s
+    if "ddmrecovery" in only:
+        _, s, _ = rigor.ddm_parameter_recovery(fits, workers=args.workers)
+        print(s)
+        summary["ddm_param_recovery"] = s
+    path = config.TABLES / "rigor_summary.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    path.write_text(json.dumps({**old, **summary}, indent=2, default=str))
+
+
 def cmd_recover(args):
     from decision import fitting, recovery
     fits = fitting.load_fits(fitting.C.TABLES / args.table)
@@ -145,6 +190,8 @@ COMMANDS = {
     "extras": (cmd_extras, "follow-up analyses: group stats, likelihood noise, slow errors, speed, "
                            "decoding, LCA vs MOs, bridge test, trade-offs (~30 min)"),
     "recover": (cmd_recover, "model recovery on 3 mice (27 fits, ~3-4 h)"),
+    "rigor": (cmd_rigor, "Wilson & Collins (2019) checks: parameters, recovery, absolute fit, "
+                         "individual differences (~2 min); add --only multistart / ddmrecovery (~30 min)"),
 }
 
 
@@ -165,8 +212,11 @@ def main():
             p.add_argument("--workers", type=int, default=8)
             p.add_argument("--refit", action="store_true", help="discard saved fits and start over")
             p.add_argument("--lapse", action="store_true", help="give every model a lapse parameter")
-        if name in ("extras", "recover"):
+        if name in ("extras", "recover", "rigor"):
             p.add_argument("--workers", type=int, default=12)
+        if name == "rigor":
+            p.add_argument("--only", help="comma-separated: params,recovery,criteria,absolute,individual,"
+                                          "multistart,ddmrecovery")
         if name == "recover":
             p.add_argument("--table", default="fits.csv", help="fits to generate data from")
             p.add_argument("--mice", help="comma-separated mice (default: 3 with most trials)")

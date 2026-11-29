@@ -183,6 +183,46 @@ fitted. Sliding-window logistic-regression decoders (50 ms windows, 5-fold CV, b
 so chance is 0.5) predict choice, stimulus side and evidence strength from real MOs spikes and from
 attractor and LCA spikes. They are used only to compare models with data.
 
+## Modelling checklist: Wilson & Collins (2019)
+
+We checked the pipeline against Wilson & Collins, "Ten simple rules for the computational modeling
+of behavioral data" (eLife 8:e49547), the methods paper linked in the course project list.
+`python run.py rigor` (~20 s) runs the checks that were not already part of the pipeline;
+`--only multistart` and `--only ddmrecovery` add the two slower ones (~30–40 min each).
+Results are in `results/tables/rigor_summary.json` and `results/figures/rigor_*.png`.
+
+| Rule | What we do | Where |
+|---|---|---|
+| 1, 7. Model-independent analyses first | Psychometric, chronometric, slow errors, MOs latency | Part 1, `extras` |
+| 2. Simple and competing models, not strawmen | DDM, LCA, attractor fitted with equal effort; stimulus-blind, uniform and saturated baselines | `rigor` (absolute fit) |
+| 3. Simulate across parameters | Default simulations, phase planes, lesion sweeps | Parts 2, 5 |
+| 4. Fitting pitfalls | +0.5 smoothing (no log 0); parameters at bounds audited; 10 random Nelder-Mead starts per model on one mouse | `rigor` |
+| 5. Parameter recovery | True vs recovered for the 9 model-recovery fits; 20 known DDM parameter sets | `rigor` |
+| 6. Model recovery | Confusion and inversion matrices under BIC and AIC | `recover`, `rigor` |
+| 7. "Unimportant" parameters | Side bias and lapse in every model | `fitting.py` |
+| 8. Validate the winner | Simulated behaviour vs data (Parts 3–5); average per-trial likelihood | `evaluate`, `rigor` |
+| 9. Analyse the winner | Latent (u_L, u_R) trajectories vs MOs; fitted parameters vs individual behaviour | `neural`, `extras`, `rigor` |
+| Reporting | Mice best fit per model, exceedance probabilities, parameter distributions and pairwise correlations, recovery, shared code | all |
+
+Not done: cross-validation on held-out trials (would need every model refitted) and full
+parameter recovery for the LCA and attractor (each fit takes 1–2 h).
+
+Key outcomes:
+
+- **Parameters at bounds:** non-decision time sits at its 50 ms floor in 5/10 DDM, 3/10 LCA and
+  2/10 attractor fits. Report as a limitation: the models want shorter non-decision times.
+- **Parameter recovery:** lapse, bias, non-decision time, gain/threshold and all DDM parameters
+  recover within ~1–4% of their range. The attractor's `i0`, `w_rec`, `w_inh`, `alpha` and the
+  LCA's `i0`, `leak`, `inhibition` do not (14–33% error), so values of these, and the bridge's λ
+  which depends on `w_rec` and `w_inh`, should be interpreted with caution. Trade-offs among fitted
+  values: LCA `i0`–`threshold` ρ = 0.93, attractor `alpha`–`j_sens` −0.84, `j_sens`–`lapse` −0.82.
+- **Model recovery:** perfect confusion matrix under both BIC and AIC.
+- **Absolute fit:** average per-trial likelihood 0.109 (attractor), 0.101 (LCA), 0.095 (DDM), vs
+  0.087 for a stimulus-blind model and 0.155 for the saturated ceiling. The models capture 40%,
+  29% and 23% of the structure a perfect description could.
+- **Individual differences:** the attractor's lapse tracks how often each mouse skips easy trials
+  (ρ = 0.93, p < 0.001; DDM 0.79; LCA 0.32, n.s.); bias parameters track side bias (ρ = 0.72–0.84).
+
 ## Changes from the proposal
 
 | Proposal | Implemented | Why |
