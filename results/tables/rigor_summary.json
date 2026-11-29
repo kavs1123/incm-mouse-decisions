@@ -1,0 +1,419 @@
+{
+  "params_at_bound": [
+    {
+      "model": "ddm",
+      "parameter": "gamma",
+      "n_at_bound": 1
+    },
+    {
+      "model": "ddm",
+      "parameter": "ter",
+      "n_at_bound": 5
+    },
+    {
+      "model": "lca",
+      "parameter": "i0",
+      "n_at_bound": 1
+    },
+    {
+      "model": "lca",
+      "parameter": "leak",
+      "n_at_bound": 1
+    },
+    {
+      "model": "lca",
+      "parameter": "ter",
+      "n_at_bound": 3
+    },
+    {
+      "model": "attractor",
+      "parameter": "alpha",
+      "n_at_bound": 1
+    },
+    {
+      "model": "attractor",
+      "parameter": "i0",
+      "n_at_bound": 1
+    },
+    {
+      "model": "attractor",
+      "parameter": "ter",
+      "n_at_bound": 2
+    }
+  ],
+  "strong_param_correlations": [
+    {
+      "model": "lca",
+      "param_a": "i0",
+      "param_b": "threshold",
+      "spearman_r": 0.9272727272727272
+    },
+    {
+      "model": "attractor",
+      "param_a": "alpha",
+      "param_b": "j_sens",
+      "spearman_r": -0.8424242424242424
+    },
+    {
+      "model": "attractor",
+      "param_a": "j_sens",
+      "param_b": "lapse",
+      "spearman_r": -0.8181818181818182
+    },
+    {
+      "model": "lca",
+      "param_a": "inhibition",
+      "param_b": "ter",
+      "spearman_r": 0.7212121212121212
+    }
+  ],
+  "param_recovery_existing_mean_abs_error_frac": [
+    {
+      "model": "attractor",
+      "parameter": "alpha",
+      "error_frac_of_range": 0.14001285178886827
+    },
+    {
+      "model": "attractor",
+      "parameter": "bias",
+      "error_frac_of_range": 0.007478359058171434
+    },
+    {
+      "model": "attractor",
+      "parameter": "i0",
+      "error_frac_of_range": 0.3330932519595078
+    },
+    {
+      "model": "attractor",
+      "parameter": "j_sens",
+      "error_frac_of_range": 0.03395665036223069
+    },
+    {
+      "model": "attractor",
+      "parameter": "lapse",
+      "error_frac_of_range": 0.007080644154298145
+    },
+    {
+      "model": "attractor",
+      "parameter": "sigma",
+      "error_frac_of_range": 0.04685011250707328
+    },
+    {
+      "model": "attractor",
+      "parameter": "ter",
+      "error_frac_of_range": 0.007219240663244083
+    },
+    {
+      "model": "attractor",
+      "parameter": "w_inh",
+      "error_frac_of_range": 0.18907874220175777
+    },
+    {
+      "model": "attractor",
+      "parameter": "w_rec",
+      "error_frac_of_range": 0.2059538210400423
+    },
+    {
+      "model": "ddm",
+      "parameter": "a",
+      "error_frac_of_range": 0.011596655096935178
+    },
+    {
+      "model": "ddm",
+      "parameter": "gamma",
+      "error_frac_of_range": 0.041430828670857345
+    },
+    {
+      "model": "ddm",
+      "parameter": "lapse",
+      "error_frac_of_range": 0.019620498724855624
+    },
+    {
+      "model": "ddm",
+      "parameter": "ter",
+      "error_frac_of_range": 0.023058758090739737
+    },
+    {
+      "model": "ddm",
+      "parameter": "v_max",
+      "error_frac_of_range": 0.01110876767496081
+    },
+    {
+      "model": "ddm",
+      "parameter": "z",
+      "error_frac_of_range": 0.009786448577691644
+    },
+    {
+      "model": "lca",
+      "parameter": "bias",
+      "error_frac_of_range": 0.014770882827322024
+    },
+    {
+      "model": "lca",
+      "parameter": "gain",
+      "error_frac_of_range": 0.018530551967086247
+    },
+    {
+      "model": "lca",
+      "parameter": "i0",
+      "error_frac_of_range": 0.3129556396454305
+    },
+    {
+      "model": "lca",
+      "parameter": "inhibition",
+      "error_frac_of_range": 0.3104947533612488
+    },
+    {
+      "model": "lca",
+      "parameter": "lapse",
+      "error_frac_of_range": 0.03591863466197375
+    },
+    {
+      "model": "lca",
+      "parameter": "leak",
+      "error_frac_of_range": 0.17451521768405623
+    },
+    {
+      "model": "lca",
+      "parameter": "ter",
+      "error_frac_of_range": 0.016670301143762726
+    },
+    {
+      "model": "lca",
+      "parameter": "threshold",
+      "error_frac_of_range": 0.012196398868363122
+    }
+  ],
+  "recovery_confusion_bic": {
+    "ddm": {
+      "ddm": 3,
+      "lca": 0,
+      "attractor": 0
+    },
+    "lca": {
+      "ddm": 0,
+      "lca": 3,
+      "attractor": 0
+    },
+    "attractor": {
+      "ddm": 0,
+      "lca": 0,
+      "attractor": 3
+    }
+  },
+  "recovery_confusion_aic": {
+    "ddm": {
+      "ddm": 3,
+      "lca": 0,
+      "attractor": 0
+    },
+    "lca": {
+      "ddm": 0,
+      "lca": 3,
+      "attractor": 0
+    },
+    "attractor": {
+      "ddm": 0,
+      "lca": 0,
+      "attractor": 3
+    }
+  },
+  "absolute_fit": [
+    {
+      "model": "attractor",
+      "avg_trial_likelihood": 0.10879926038683735,
+      "frac_explainable_ll": 0.40292819117623385,
+      "mice_beating_blind_bic": 10.0,
+      "mice_beating_saturated_bic": 10.0
+    },
+    {
+      "model": "ddm",
+      "avg_trial_likelihood": 0.09547828006299254,
+      "frac_explainable_ll": 0.23062544652403172,
+      "mice_beating_blind_bic": 9.0,
+      "mice_beating_saturated_bic": 10.0
+    },
+    {
+      "model": "lca",
+      "avg_trial_likelihood": 0.10101182116898691,
+      "frac_explainable_ll": 0.28649036562210334,
+      "mice_beating_blind_bic": 10.0,
+      "mice_beating_saturated_bic": 10.0
+    },
+    {
+      "model": "(uniform baseline)",
+      "avg_trial_likelihood": 0.047619047619047616,
+      "frac_explainable_ll": NaN,
+      "mice_beating_blind_bic": NaN,
+      "mice_beating_saturated_bic": NaN
+    },
+    {
+      "model": "(stimulus-blind)",
+      "avg_trial_likelihood": 0.08683494556940843,
+      "frac_explainable_ll": NaN,
+      "mice_beating_blind_bic": NaN,
+      "mice_beating_saturated_bic": NaN
+    },
+    {
+      "model": "(saturated ceiling)",
+      "avg_trial_likelihood": 0.15472538580860734,
+      "frac_explainable_ll": NaN,
+      "mice_beating_blind_bic": NaN,
+      "mice_beating_saturated_bic": NaN
+    }
+  ],
+  "individual_differences": [
+    {
+      "model": "ddm",
+      "parameter": "lapse",
+      "behaviour": "nogo_easy",
+      "spearman_r": 0.7939393939393938,
+      "p": 0.006099923313696911,
+      "n_mice": 10
+    },
+    {
+      "model": "ddm",
+      "parameter": "ter",
+      "behaviour": "median_rt",
+      "spearman_r": -0.3231767396591252,
+      "p": 0.3623749722867704,
+      "n_mice": 10
+    },
+    {
+      "model": "ddm",
+      "parameter": "z",
+      "behaviour": "left_bias",
+      "spearman_r": 0.7212121212121211,
+      "p": 0.01857315508946023,
+      "n_mice": 10
+    },
+    {
+      "model": "ddm",
+      "parameter": "a",
+      "behaviour": "median_rt",
+      "spearman_r": 0.7987953376480265,
+      "p": 0.005579938273387352,
+      "n_mice": 10
+    },
+    {
+      "model": "lca",
+      "parameter": "lapse",
+      "behaviour": "nogo_easy",
+      "spearman_r": 0.32121212121212117,
+      "p": 0.36546831043867045,
+      "n_mice": 10
+    },
+    {
+      "model": "lca",
+      "parameter": "ter",
+      "behaviour": "median_rt",
+      "spearman_r": -0.03048837166595521,
+      "p": 0.9333686465687113,
+      "n_mice": 10
+    },
+    {
+      "model": "lca",
+      "parameter": "bias",
+      "behaviour": "left_bias",
+      "spearman_r": 0.8424242424242423,
+      "p": 0.002220031225916843,
+      "n_mice": 10
+    },
+    {
+      "model": "lca",
+      "parameter": "threshold",
+      "behaviour": "median_rt",
+      "spearman_r": 0.6646465023178236,
+      "p": 0.03602846122522847,
+      "n_mice": 10
+    },
+    {
+      "model": "attractor",
+      "parameter": "lapse",
+      "behaviour": "nogo_easy",
+      "spearman_r": 0.9272727272727272,
+      "p": 0.00011203450639397586,
+      "n_mice": 10
+    },
+    {
+      "model": "attractor",
+      "parameter": "ter",
+      "behaviour": "median_rt",
+      "spearman_r": -0.08536744066467457,
+      "p": 0.8146136789854658,
+      "n_mice": 10
+    },
+    {
+      "model": "attractor",
+      "parameter": "bias",
+      "behaviour": "left_bias",
+      "spearman_r": 0.7333333333333332,
+      "p": 0.015800596250571577,
+      "n_mice": 10
+    },
+    {
+      "model": "attractor",
+      "parameter": "sigma",
+      "behaviour": "accuracy_easy",
+      "spearman_r": -0.43030303030303024,
+      "p": 0.21449233253280775,
+      "n_mice": 10
+    },
+    {
+      "model": "attractor",
+      "parameter": "w_inh",
+      "behaviour": "accuracy_easy",
+      "spearman_r": 0.24848484848484845,
+      "p": 0.4887763045192432,
+      "n_mice": 10
+    }
+  ],
+  "multistart": {
+    "ddm": {
+      "our_ll": -766.3296514537951,
+      "best_random_start_ll": -767.5109317454983,
+      "median_random_start_ll": -1020.9096247889534,
+      "starts_within_2ll_of_ours": 1
+    },
+    "lca": {
+      "our_ll": -732.0002930321189,
+      "best_random_start_ll": -738.3995513999146,
+      "median_random_start_ll": -1032.4614725172487,
+      "starts_within_2ll_of_ours": 0
+    },
+    "attractor": {
+      "our_ll": -713.0244715204503,
+      "best_random_start_ll": -725.8109196584511,
+      "median_random_start_ll": -861.8659849377458,
+      "starts_within_2ll_of_ours": 0
+    }
+  },
+  "ddm_param_recovery": {
+    "v_max": {
+      "r": 0.8270377456477727,
+      "mean_bias": -0.2097302704184527
+    },
+    "gamma": {
+      "r": 0.8319431039833247,
+      "mean_bias": 0.36763268317305575
+    },
+    "a": {
+      "r": 0.9739381347120442,
+      "mean_bias": 0.005287678416916778
+    },
+    "z": {
+      "r": 0.9844815063512782,
+      "mean_bias": 0.001704496633195663
+    },
+    "ter": {
+      "r": 0.8522536152488283,
+      "mean_bias": 0.001369466549684524
+    },
+    "lapse": {
+      "r": 0.9878002426411938,
+      "mean_bias": 0.003732852442339138
+    },
+    "max_abs_recovered_param_corr": 0.3548872180451128,
+    "max_abs_true_param_corr": 0.48721804511278194
+  }
+}

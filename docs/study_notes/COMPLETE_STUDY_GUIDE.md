@@ -352,5 +352,8 @@ To show true computational modeling rather than simple curve-fitting:
 #### Q12: "What did the inhibition lesion show?"
 > *"Not what we predicted. Removing inhibition made both pools co-active (26% of the time) and doubled easy-trial errors, but reduced no-go trials, because without competition one pool still reaches threshold. So loss of inhibition predicts impulsive errors, not timeouts."*
 
+#### Q13: "Did you follow good modelling practice?" (Wilson & Collins, 2019, eLife)
+> *"We checked the pipeline against their ten rules. Model recovery gives a perfect confusion matrix under both BIC and AIC. No random starting point beat our fits, so we are not stuck in local optima. DDM parameters recover well (r = 0.83–0.99 from 20 known parameter sets). The weaker points we report openly: the attractor's circuit weights (w_rec, w_inh, i0) and the LCA's leak and inhibition are poorly recovered from behaviour, so we treat their values and the bridge's λ with caution; non-decision time hits its 50 ms lower bound for several mice; and in absolute terms the best model captures about 40% of the structure a perfect description could. One reassuring validation: the attractor's lapse parameter tracks how often each mouse skips easy trials (ρ = 0.93)."*
+
 ---
 *End of Study Guide. You are fully prepared. Good luck with your presentation!*

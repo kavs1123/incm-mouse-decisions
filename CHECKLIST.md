@@ -52,3 +52,10 @@ Status: `[x]` done · `[~]` in progress · `[ ]` to do. Times are when each item
 - Fast `run.py demo` for the live demo
 - Zip package named with roll numbers
 - README section separating reproduced results from our own work
+
+## Wilson & Collins (2019) round — 29 Nov
+- [x] Parameter audit (bounds, distributions, pairwise correlations), parameter recovery from recovery fits,
+      AIC confusion + inversion matrix, absolute fit vs baselines, individual differences — 20:15
+- [x] Multi-start local-optima check (10 starts × 3 models, Theiler): no start beats our fits — 20:49
+- [x] DDM parameter recovery (20 known sets): r = 0.83–0.99 — 21:01
+- [x] README section and study-guide Q13

@@ -1,0 +1,2 @@
+{'ddm': {'our_ll': -766.3296514537951, 'best_random_start_ll': -767.5109317454983, 'median_random_start_ll': -1020.9096247889534, 'starts_within_2ll_of_ours': 1}, 'lca': {'our_ll': -732.0002930321189, 'best_random_start_ll': -738.3995513999146, 'median_random_start_ll': -1032.4614725172487, 'starts_within_2ll_of_ours': 0}, 'attractor': {'our_ll': -713.0244715204503, 'best_random_start_ll': -725.8109196584511, 'median_random_start_ll': -861.8659849377458, 'starts_within_2ll_of_ours': 0}}
+done in 2104.1 s

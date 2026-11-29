@@ -216,6 +216,12 @@ Key outcomes:
   LCA's `i0`, `leak`, `inhibition` do not (14–33% error), so values of these, and the bridge's λ
   which depends on `w_rec` and `w_inh`, should be interpreted with caution. Trade-offs among fitted
   values: LCA `i0`–`threshold` ρ = 0.93, attractor `alpha`–`j_sens` −0.84, `j_sens`–`lapse` −0.82.
+- **DDM parameter recovery** (20 known sets in the fitted range, Hench's trials): true vs
+  recovered r = 0.99 (lapse), 0.98 (z), 0.97 (a), 0.85 (ter), 0.83 (v_max, γ); recovered values are
+  no more correlated with each other than the true ones (max |ρ| 0.35 vs 0.49).
+- **Local optima** (10 random Nelder-Mead starts per model, Theiler): no start beat our
+  DE + refinement fits (best random start 1.2, 6.4 and 12.8 LL worse for DDM, LCA and attractor;
+  median starts 250–300 LL worse), so single local searches would have been unreliable.
 - **Model recovery:** perfect confusion matrix under both BIC and AIC.
 - **Absolute fit:** average per-trial likelihood 0.109 (attractor), 0.101 (LCA), 0.095 (DDM), vs
   0.087 for a stimulus-blind model and 0.155 for the saturated ceiling. The models capture 40%,
