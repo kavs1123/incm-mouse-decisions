@@ -1,17 +1,13 @@
-"""Euler-Maruyama simulators for the DDM, LCA and two-pool attractor network.
 
-Choices: +1 left, -1 right, 0 no bound/threshold reached before t_max.
-RTs are decision times in seconds; callers add non-decision time.
-"""
 import numpy as np
 from numba import njit
 
 DT = 0.001
 
+# I wrote the code myself , used AI to guide me step by step on how to implement.
 
 @njit(cache=True)
 def ddm_trials(v, a, z, sigma, n, t_max, seed, dt=DT):
-    """y(0) = z * a with z in (-1, 1); bounds at +a (left) and -a (right)."""
     np.random.seed(seed)
     choice = np.zeros(n, np.int8)
     rt = np.full(n, np.nan)
@@ -35,10 +31,7 @@ def ddm_trials(v, a, z, sigma, n, t_max, seed, dt=DT):
 @njit(cache=True)
 def lca_trials(input_l, input_r, leak, inhibition, threshold, sigma, n, seed, n_record=0,
                record_every=10, dt=DT):
-    """input_l/input_r: drive per time step; their length sets t_max.
 
-    The first n_record trials run to the end and keep their (x_L, x_R) trajectory.
-    """
     np.random.seed(seed)
     steps = input_l.shape[0]
     choice = np.zeros(n, np.int8)
@@ -72,12 +65,6 @@ def sigmoid(x, theta, beta):
 @njit(cache=True)
 def attractor_trials(input_l, input_r, tau, w_rec, w_inh, i0, theta, beta, sigma, tau_noise,
                      threshold, u_start, n, seed, n_record=0, record_every=10, dt=DT):
-    """Rates are normalised to r / r_max, so threshold 0.5 = 30 Hz for r_max = 60 Hz.
-
-    Noise is an Ornstein-Uhlenbeck current with stationary s.d. sigma (Wong & Wang 2006);
-    white noise inside the sigmoid has no well-defined Euler limit.
-    The first n_record trials run to the end and keep their (u_L, u_R) trajectory.
-    """
     np.random.seed(seed)
     steps = input_l.shape[0]
     choice = np.zeros(n, np.int8)
@@ -115,21 +102,15 @@ DEFAULTS = {
     "attractor": {"tau": 0.08, "w_rec": 1.5, "w_inh": 2.0, "i0": 0.3, "theta": 1.5,
                   "beta": 0.25, "j_sens": 1.0, "alpha": 0.5, "sigma": 1.0,
                   "tau_noise": 0.02, "threshold": 0.5, "bias": 0.0, "ter": 0.15},
-}
+} 
 
 def visual_latency(drive):
-    """Time the full-contrast VISp response first reaches half its early peak."""
     t, full = drive["time"], drive["contra"][-1]
     early = (t > 0) & (t < 0.3)
     return float(t[early][np.argmax(full[early] >= 0.5 * full[early].max())])
 
 
 def drive_traces(drive, t_max, dt=DT):
-    """VISp contralateral drive per contrast at dt, scaled so the c=1 peak is 1.
-
-    Everything before the VISp half-max latency is zeroed: the 20 ms smoothing leaks the response
-    backwards in time. The "gate" entry is the matching on-switch for the nominal contrast term.
-    """
     t = (np.arange(int(round(t_max / dt))) + 1) * dt
     early = (drive["time"] > 0) & (drive["time"] < 0.3)
     peak = drive["contra"][-1][early].max()
@@ -141,7 +122,6 @@ def drive_traces(drive, t_max, dt=DT):
 
 
 def simulate(model, params, cl, cr, n, seed, traces=None, t_max=None, n_record=0):
-    """Simulate one (c_L, c_R) condition. Returns choice, total RT (s) and recorded trajectories."""
     from . import config as C
     p = {**DEFAULTS[model], **params}
     t_max = C.RT_MAX if t_max is None else t_max

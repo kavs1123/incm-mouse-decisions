@@ -1,10 +1,4 @@
-"""Slow-manifold reduction of the attractor network onto a 1D decision variable y = u_L - u_R.
 
-Linearising around the symmetric fixed point u* gives
-    dy/dt = -lambda * y + v_eff,   lambda = (1 - F'(x*) (w_rec + w_inh)) / tau,
-    v_eff = F'(x*) (I_L - I_R) / tau,
-the same form as an Ornstein-Uhlenbeck / leaky DDM. lambda = 0 is the perfect-integrator DDM.
-"""
 import numpy as np
 
 from . import dynamics as D
@@ -20,7 +14,6 @@ def operating_point(i_left, i_right, p):
 
 
 def measured_rate(mean_input, p, delta=1e-5, duration=0.02, dt=1e-4):
-    """Growth/decay rate of a small y-perturbation in the full nonlinear, noise-free network."""
     u = D.symmetric_fixed_point(mean_input, p)
     ul, ur = u + delta / 2, u - delta / 2
     steps = int(duration / dt)
@@ -35,7 +28,6 @@ def measured_rate(mean_input, p, delta=1e-5, duration=0.02, dt=1e-4):
 
 
 def lca_rate(p):
-    """Difference-mode decay of the LCA while both accumulators are above 0."""
     return p["leak"] - p["inhibition"]
 
 

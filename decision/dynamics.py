@@ -1,4 +1,4 @@
-"""Fixed points and linearisation of the noise-free two-pool attractor network."""
+
 import numpy as np
 from scipy.optimize import brentq
 
@@ -14,7 +14,6 @@ def params(**overrides):
 
 
 def symmetric_fixed_point(total_input, p):
-    """u* with u_L = u_R; total_input excludes i0."""
     x = lambda u: (p["w_rec"] - p["w_inh"]) * u + total_input + p["i0"]
     return brentq(lambda u: u - sigmoid(x(u), p["theta"], p["beta"]), 0.0, 1.0)
 
@@ -24,7 +23,6 @@ def gain_at(u, p):
 
 
 def difference_mode_rate(total_input, p):
-    """lambda = (1 - F'(x*) (w_rec + w_inh)) / tau; < 0 means the symmetric state is unstable."""
     u = symmetric_fixed_point(total_input, p)
     return (1 - gain_at(u, p) * (p["w_rec"] + p["w_inh"])) / p["tau"]
 

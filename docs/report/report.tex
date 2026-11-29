@@ -18,7 +18,7 @@
 
 \author{\IEEEauthorblockN{Kavish Kapoor (2022101074)}
 \IEEEauthorblockA{International Institute of Information Technology, Hyderabad\\
-INCM 2026 course project (individual)\\
+INCM 2026 course project $\cdot$ Code: \url{\repourl}\\
 kavish.kapoor@students.iiit.ac.in}}
 
 \maketitle
@@ -32,7 +32,7 @@ decision-making, drift-diffusion model, leaky competing accumulator, attractor n
 \end{IEEEkeywords}
 
 \section{Aim of the Modelling Exercise}
-We test, on the same mice, whether a biophysically motivated recurrent attractor network explains visual decisions better than two cognitive accumulator models, in behaviour and in secondary motor cortex activity, and we relate the circuit's parameters to the cognitive models through a slow-manifold reduction. The research questions were: (RQ1) can the attractor reproduce MOs population dynamics and choice latency; (RQ2) does an LCA explain choices and reaction times (RTs) better than a DDM; (RQ3) how do circuit parameters map onto accumulator parameters.
+We test, on the same mice, whether a biophysically motivated recurrent attractor network explains visual decisions better than two cognitive accumulator models, in behaviour and in secondary motor cortex activity, and we relate the circuit's parameters to the cognitive models through a slow-manifold reduction. The research questions were: (RQ1) can the attractor reproduce MOs population dynamics and choice latency; (RQ2) does an LCA explain choices and reaction times (RTs) better than a DDM; (RQ3) how do circuit parameters map onto accumulator parameters. All model code, analysis scripts, and fitted parameters are available in the repository at \url{\repourl}.
 
 \section{Introduction and Motivation}
 Sequential-sampling models describe a choice as noisy evidence accumulating to a bound: the DDM integrates the difference in evidence perfectly \cite{ratcliff1978,ratcliff2008}, while the LCA adds leak and mutual inhibition between two accumulators \cite{usher2001}. At the circuit level, recurrent networks with self-excitation and cross-inhibition integrate evidence and commit through attractor dynamics \cite{wang2002,wong2006,machens2005}, and near their symmetric state they reduce to a one-dimensional diffusion \cite{wong2006,bogacz2006}. Steinmetz et al.\ \cite{steinmetz2019} recorded tens of thousands of neurons while mice turned a wheel towards the higher of two contrasts. They found contrast coding in VISp and choice coding in MOs, and did not fit mechanistic models of the decision.
@@ -215,7 +215,7 @@ Removing inhibition raised co-activation of both pools (0.2\% to 26\% of the tim
 
 \emph{Novelty:} we know of no earlier study that fits a VISp-driven attractor, an LCA and a DDM to the same Steinmetz mice with one likelihood and validates the comparison by model and parameter recovery. The slow-manifold reduction has also not, to our knowledge, been tested at parameters fitted to real behaviour, together with neural predictions (MOs trajectories, latency, decoding) and lesion predictions.
 
-\emph{Code and data:} all code, fitted parameters and instructions are at \url{\repourl}; the data are downloaded and checksum-verified by the code. \emph{Contribution and AI use:} individual project; the author chose the questions, models and analysis decisions and reviewed all results. Claude Code (Anthropic) was used to write and debug code and draft text under the author's direction, as disclosed in the repository's \texttt{AI\_USAGE.md}.
+\emph{Code and data:} all code, fitted parameters and instructions are at \url{\repourl}; the data are downloaded and checksum-verified by the code. \emph{Contribution and AI use:} individual project; the author formulated the questions, designed the modelling decisions, wrote the model simulators (\texttt{models.py}) and dynamics/bridge analyses (\texttt{dynamics.py}, \texttt{bridge.py}), and reviewed all results. Claude Code (Anthropic) was used under the author's direction for data preprocessing, fitting and evaluation routines, benchmarks, figures, tests and drafting text, as disclosed in \texttt{AI\_USAGE.md}.
 
 \begin{thebibliography}{99}
 \bibitem{steinmetz2019} N.~A. Steinmetz, P.~Zatka-Haas, M.~Carandini, and K.~D. Harris, ``Distributed coding of choice, action and engagement across the mouse brain,'' \emph{Nature}, vol.~576, pp.~266--273, 2019.
