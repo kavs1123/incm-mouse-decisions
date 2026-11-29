@@ -1,0 +1,237 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../results/figures/}}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+
+\newcommand{\repourl}{https://github.com/kavs1123/incm-mouse-decisions}
+
+\begin{document}
+
+\title{Bridging Sensation to Action: Recurrent Attractor and Evidence-Accumulation Models of Visual Decisions in Mouse Cortex}
+
+\author{\IEEEauthorblockN{Kavish Kapoor (2022101074)}
+\IEEEauthorblockA{International Institute of Information Technology, Hyderabad\\
+INCM 2026 course project (individual)\\
+kavish.kapoor@students.iiit.ac.in}}
+
+\maketitle
+
+\begin{abstract}
+We fit three models of perceptual choice, a drift-diffusion model (DDM), a leaky competing accumulator (LCA) and a two-pool recurrent attractor network of secondary motor cortex (MOs), to the choices and reaction times of 10 mice (9,237 trials) from the Steinmetz et al.\ Neuropixels dataset, using one shared simulated likelihood. Sensory input to the LCA and attractor is calibrated on recorded primary visual cortex (VISp) activity. With a lapse term for disengaged trials, the attractor fits best in 8/10 mice (vs DDM: 10/10, $p=0.002$; vs LCA: 8/10, $p=0.027$; protected exceedance probability 0.94). Model recovery is perfect (9/9 datasets). The attractor also matches the shape of MOs population trajectories better than the LCA, but its choice signal starts about 20\,ms too early and it produces too few of the mice's slow errors, which the LCA reproduces. Linearising the fitted circuits shows they operate in a leaky regime ($\Lambda\approx+4.5$ to $+10$\,s$^{-1}$), so the standard reduction of the attractor to a DDM predicts which way the circuit chooses but not when. In-silico lesions predict that loss of inhibition causes fast errors and fewer timeouts, the opposite of our original hypothesis.
+\end{abstract}
+
+\begin{IEEEkeywords}
+decision-making, drift-diffusion model, leaky competing accumulator, attractor network, Neuropixels, model comparison
+\end{IEEEkeywords}
+
+\section{Aim of the Modelling Exercise}
+We test, on the same mice, whether a biophysically motivated recurrent attractor network explains visual decisions better than two cognitive accumulator models, in behaviour and in secondary motor cortex activity, and we relate the circuit's parameters to the cognitive models through a slow-manifold reduction. The research questions were: (RQ1) can the attractor reproduce MOs population dynamics and choice latency; (RQ2) does an LCA explain choices and reaction times (RTs) better than a DDM; (RQ3) how do circuit parameters map onto accumulator parameters.
+
+\section{Introduction and Motivation}
+Sequential-sampling models describe a choice as noisy evidence accumulating to a bound: the DDM integrates the difference in evidence perfectly \cite{ratcliff1978,ratcliff2008}, while the LCA adds leak and mutual inhibition between two accumulators \cite{usher2001}. At the circuit level, recurrent networks with self-excitation and cross-inhibition integrate evidence and commit through attractor dynamics \cite{wang2002,wong2006,machens2005}, and near their symmetric state they reduce to a one-dimensional diffusion \cite{wong2006,bogacz2006}. Steinmetz et al.\ \cite{steinmetz2019} recorded tens of thousands of neurons while mice turned a wheel towards the higher of two contrasts. They found contrast coding in VISp and choice coding in MOs, and did not fit mechanistic models of the decision.
+
+Our models differ from the course versions of the DDM, LCA and rate-coded networks in four ways, each forced by this dataset. (i) The attractor's input is the recorded VISp response, switched on at its measured 45\,ms latency, instead of a step. (ii) Only the left hemisphere was recorded and VISp responds only to the contralateral screen, so the contralateral response is mirrored to both pools. (iii) Mice skip about 20\% of trials even at full contrast, so every model is scored on no-decision trials and, in the main analysis, has a lapse probability. (iv) The attractor's noise is an Ornstein-Uhlenbeck current, because white noise inside a sigmoid has no well-defined continuous-time limit.
+
+\section{Methods}
+
+\subsection{Data}
+We used the Neuromatch release of \cite{steinmetz2019}: 39 sessions, 10 mice, 10,050 trials, contrasts $c_L,c_R\in\{0,0.25,0.5,1\}$. The RT is wheel-movement onset. A trial is a \emph{decision} if the mouse moved between 100 and 1500\,ms in the direction of its recorded choice, and a \emph{no-decision} if it made no choice or moved after 1.5\,s. We dropped 813 earlier, mismatched or unmeasured moves, leaving 9,237 trials (5,744 decisions). Units with pre-stimulus rate $<0.5$\,Hz were discarded. The VISp drive $d(c,t)$ (9 sessions, 438 units) is the square root of each unit's smoothed PSTH (20\,ms Gaussian), averaged over units and baseline-subtracted, per contralateral contrast, scaled to a peak of 1, and zeroed before its half-maximum latency (45\,ms).
+
+\subsection{Models}
+All three are simulated with the Euler-Maruyama method ($\Delta t=1$\,ms); $T_{er}$ is non-decision time.
+
+\emph{DDM:} $dy = v\,dt + dW$, bounds $\pm a$, start $z a$, $v=v_{\max}\tanh(\gamma(c_L-c_R))$.
+
+\emph{LCA:} $dx_i=(I_i - k x_i - \beta x_j)\,dt + dW_i$, $x_i\ge 0$, threshold $\theta$, with $I_i(t)=i_0+g\,d(c_i,t)$ plus a side bias on the left input.
+
+\emph{Attractor:} two pools with normalised rates $u_i=r_i/60$\,Hz,
+\begin{equation}
+\tau\dot u_i=-u_i+F\big(w_{rec}u_i-w_{inh}u_j+I_i(t)+I_0+\eta_i\big),
+\end{equation}
+$F(x)=1/(1+e^{-(x-\theta_F)/\beta_F})$, $I_i(t)=J(c_i\,g(t)+\alpha\,d(c_i,t))$ ($g$ switches on at 45\,ms) plus a side bias, $\eta_i$ an OU current (20\,ms, s.d.\ $\sigma$). A choice is made when a pool reaches $u=0.5$ (30\,Hz). We fix $\tau=80$\,ms, $\theta_F=1.5$, $\beta_F=0.25$ and fit $J,\alpha,\sigma,w_{rec},w_{inh},I_0$, bias and $T_{er}$. Fig.~\ref{fig:phase} shows the resulting dynamics.
+
+\emph{Lapse:} in the main analysis every model has a probability $\lambda_{lapse}$ that a trial is a no-decision regardless of the stimulus (6, 8 and 9 fitted parameters in total); results without it are reported for comparison. Table~\ref{tab:params} lists every parameter, its fitting range and the fitted values; the parameter variations explored are the lesion sweeps (Section~\ref{sec:lesions-method}) and the $\alpha$ and $\tau$ likelihood profiles.
+
+\begin{table}[t]
+\caption{Parameters: bounds and fitted values (median [min, max], 10 mice, with lapse)}
+\label{tab:params}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Bounds & Fitted \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{DDM}}\\
+$v_{\max}$ drift scale & 0.1--15 & 2.5 [1.6, 7.0] \\
+$\gamma$ drift shape & 0.2--10 & 2.0 [0.3, 3.4] \\
+$a$ bound & 0.2--3 & 0.80 [0.52, 0.98] \\
+$z$ start bias & $\pm0.8$ & 0.00 [$-0.14$, 0.17] \\
+\multicolumn{3}{@{}l}{\emph{LCA}}\\
+$g$ input gain & 0.5--40 & 10.2 [5.7, 15.0] \\
+$k$ leak, $\beta$ inhibition & 0--15 & 12.9, 13.5 \\
+$\theta$ threshold & 0.2--3 & 0.69 [0.61, 1.00] \\
+$i_0$ baseline input & 0--5 & 0.63 [0.07, 3.72] \\
+side bias & $\pm5$ & 0.09 [$-1.04$, 0.95] \\
+\multicolumn{3}{@{}l}{\emph{Attractor} (fixed: $\tau=80$\,ms, $\theta_F=1.5$, $\beta_F=0.25$, $\tau_\eta=20$\,ms, $u_{th}=0.5$)}\\
+$J$ contrast gain & 0.2--3 & 0.73 [0.51, 1.57] \\
+$\alpha$ VISp-drive weight & 0--2 & 0.27 [0.00, 1.35] \\
+$\sigma$ noise s.d. & 0.2--3 & 0.93 [0.75, 1.03] \\
+$w_{rec}$ self-excitation & 0.8--2.2 & 0.97 [0.84, 1.12] \\
+$w_{inh}$ inhibition & 1--3 & 2.58 [1.68, 2.89] \\
+$I_0$ background & 0--0.8 & 0.26 [0.01, 0.40] \\
+side bias & $\pm0.5$ & $-0.01$ [$-0.22$, 0.20] \\
+\multicolumn{3}{@{}l}{\emph{All models}}\\
+$T_{er}$ non-decision time (s) & 0.05--0.40 & medians 0.06--0.08 \\
+$\lambda_{lapse}$ & 0--0.8 & DDM 0.37, LCA 0.20, attr.\ 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{part2_phase_planes.png}
+\caption{Attractor phase planes for three contrast pairs (default parameters): nullclines, stable fixed points, 30\,Hz threshold and noisy trials. With no stimulus the network rests; equal contrast creates two choice attractors that noise must decide between; unequal contrast leaves one.}
+\label{fig:phase}
+\end{figure*}
+
+\subsection{Likelihood and fitting}
+For each mouse and each of the 16 contrast pairs, trials fall into 21 cells: left/right choice $\times$ the mouse's RT deciles, or no decision. Cell probabilities come from 1,500 simulated trials per pair (+0.5 per cell to avoid $\log 0$), so all three models share one likelihood and BIC is comparable. If only decided trials were counted, a model could score well by almost never deciding; the no-decision cell prevents this. Parameters were found by differential evolution (40 generations, Sobol initialisation) followed by two Nelder-Mead refinement rounds at 3,000 trials, and every fit was re-scored with 20,000 fresh trials per pair. Groups were compared with Wilcoxon tests on per-mouse $\Delta$BIC and random-effects Bayesian model selection \cite{stephan2009,rigoux2014}.
+
+\subsection{Validation, following Wilson \& Collins \cite{wilson2019}}
+\emph{Model recovery:} each fitted model simulated data with the real trials of the three largest mice, and all models were refitted to every dataset. \emph{Parameter recovery:} 20 known DDM parameter sets in the fitted range, plus the 9 recovery fits. \emph{Local optima:} 10 random Nelder-Mead starts per model on one mouse. \emph{Simulation noise:} five scoring seeds per fit. \emph{Absolute fit:} average per-trial likelihood against a stimulus-blind model and the saturated (per-condition empirical) ceiling.
+
+\subsection{Neural benchmark, bridge and lesions}
+\label{sec:lesions-method}
+MOs activity from 11 sessions (692 units) was pooled into a pseudo-population and averaged by choice (L/R) $\times$ evidence (weak $|\Delta c|\le0.25$, strong $\ge0.5$) on correct trials, smoothed, soft-normalised \cite{churchland2012} and reduced by PCA. Each session's trials were re-run through its mouse's fitted attractor or LCA; trajectories were compared after Procrustes alignment (0 = identical shape; data split-half = noise ceiling). Choice latency is the first time L and R trials separate beyond a label-shuffle null ($p<0.01$, 3 bins), computed on real spikes and on Poisson spikes from as many model units as recorded. Sliding-window logistic decoders (50\,ms, 5-fold, balanced accuracy) decode choice, stimulus side and evidence strength. For the bridge, $y=u_L-u_R$ linearised at the symmetric fixed point $x^*$ obeys $\dot y=-\Lambda y+v_{\rm eff}$ with
+\begin{equation}
+\Lambda=\big(1-F'(x^*)(w_{rec}+w_{inh})\big)/\tau,\qquad v_{\rm eff}=F'(x^*)\,\Delta I/\tau;
+\end{equation}
+$\Lambda=0$ is a perfect (DDM-like) integrator. We checked $\Lambda$ against perturbations of the full network and simulated the reduced 1-D model for every mouse and contrast pair. Lesions scaled each mouse's fitted $w_{inh}$ from 1 to 0 times its value, $w_{rec}$ from 0.7 to 1.3 times and $\sigma$ from 0.25 to 2 times.
+
+\section{Results}
+
+\subsection{Behaviour and model comparison (RQ2)}
+Mice show sigmoidal psychometric curves, faster RTs on easy trials, and errors about 200\,ms slower than correct choices (9/10 mice, $p=0.004$). With the lapse term the attractor wins in 8/10 mice and beats the DDM in all 10, while the LCA does not beat the DDM significantly (Table~\ref{tab:comparison}, Fig.~\ref{fig:fits}). Without the lapse term the LCA wins (8/10): omissions must then come from each model's own dynamics, and the LCA's leak and the attractor's stable rest state can produce them while the DDM cannot. Re-scoring with five seeds gives a summed $\Delta$BIC s.d.\ of 15 to 17, far below the differences between models. Two-sample KS tests still reject each model's RT distributions in 17 of 20 cases.
+
+\begin{table}[t]
+\caption{Model comparison over 10 mice (lower BIC is better)}
+\label{tab:comparison}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & DDM & LCA & Attractor \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{With lapse (main)}}\\
+Total BIC & 43,818 & 43,440 & \textbf{42,518} \\
+Mice best & 0 & 2 & \textbf{8} \\
+Protected exceedance prob. & 0.02 & 0.05 & \textbf{0.94} \\
+\multicolumn{4}{@{}l}{\emph{Without lapse}}\\
+Total BIC & 51,520 & \textbf{44,405} & 45,328 \\
+Mice best & 0 & \textbf{8} & 2 \\
+\midrule
+\multicolumn{4}{@{}l}{Attractor vs DDM: 10/10 mice, $p=0.002$; attractor vs LCA: 8/10,}\\
+\multicolumn{4}{@{}l}{$p=0.027$; LCA vs DDM: 7/10, $p=0.19$ (Wilcoxon, with lapse).}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{part3_model_comparison.png}
+\caption{Fitted models vs mice (with lapse). Left to right: $\Delta$BIC of LCA and attractor relative to the DDM per mouse; choices; median RT for correct (solid) and error (dashed) trials; probability of no decision by 1.5\,s.}
+\label{fig:fits}
+\end{figure*}
+
+\subsection{Validation}
+Table~\ref{tab:validation} lists the checks recommended by \cite{wilson2019}. Every simulated dataset was won by the model that generated it, and no random starting point beat our fits. The fitted lapse tracks how often each mouse skips easy trials, so it can be read as disengagement. Two results call for caution: the attractor's $w_{rec}$, $w_{inh}$ and $I_0$ and the LCA's leak and inhibition are poorly recovered from behaviour, and $T_{er}$ sat at its 50\,ms lower bound in 5/10 DDM, 3/10 LCA and 2/10 attractor fits.
+
+\begin{table}[t]
+\caption{Validation checks (Wilson \& Collins \cite{wilson2019})}
+\label{tab:validation}
+\centering\footnotesize
+\begin{tabular}{@{}p{0.38\columnwidth}p{0.55\columnwidth}@{}}
+\toprule
+Check & Result \\
+\midrule
+Model recovery, 9 datasets & 9/9 won by the generating model, under BIC and AIC; margins 38--598 \\
+DDM parameter recovery, 20 sets & $r=0.83$--$0.99$; no induced trade-offs \\
+Local optima, 10 random starts & none beat our fits (best: 1.2, 6.4, 12.8 LL worse for DDM, LCA, attractor) \\
+Simulation noise, 5 seeds & s.d.\ of summed $\Delta$BIC 15--17 \\
+Absolute fit (share of structure between stimulus-blind model and saturated ceiling) & DDM 23\%, LCA 29\%, attractor 40\% \\
+Lapse vs mouse omission rate & $\rho=0.93$ (attractor, $p<0.001$), 0.79 (DDM), 0.32 (LCA, n.s.) \\
+Weakly identified & attractor $w_{rec}$, $w_{inh}$, $I_0$; LCA leak, inhibition (14--33\% error) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Neural benchmark (RQ1)}
+Choice activity in MOs separates at a median 85\,ms after the stimulus (range 75 to 135\,ms), about 185\,ms before movement. Choice and stimulus side become decodable at about 110\,ms; evidence strength never does. The fitted attractor's trajectories match MOs better than the LCA's (Procrustes disparity 0.21 vs 0.27; split-half ceiling 0.04; Fig.~\ref{fig:neural}), and decoders on its activity rise at the same 110\,ms. Both models' choice signals separate too early, at 65\,ms ($p=0.027$ attractor, $p=0.001$ LCA). MOs shows no faster rise for strong evidence (ratio 0.89, $p=0.054$); the attractor trends the other way (1.31). Only the LCA reproduces the mice's slow errors (172\,ms vs 202\,ms in data; attractor 42\,ms, DDM 6\,ms; Fig.~\ref{fig:errors}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{part4_trajectories.png}
+\caption{MOs population dynamics. Left to right: MOs trajectories on PC1 and PC2 for left/right choices with strong (solid) or weak (dashed) evidence; attractor trajectories (bold) Procrustes-aligned to MOs (faint); MOs activity on the choice axis; per-session choice-divergence latency in data and model.}
+\label{fig:neural}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{extra_bridge_reduced.png}
+\caption{Reduced 1-D model vs full attractor (all mice and contrast pairs): choices, median RTs, and bridge drift vs fitted DDM drift.}
+\label{fig:bridge}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{part5_lesions.png}
+\caption{In-silico perturbations of each mouse's fitted attractor (mean $\pm$ s.e.m.\ over 10 mice). Columns: inhibition knockdown, recurrent excitation, noise (top: accuracy, easy-trial errors, no-go and co-activation; bottom: RTs); right: zero-contrast no-go and side bias, model vs mouse.}
+\label{fig:lesions}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{extra_slow_errors.png}
+\caption{Median error RT minus correct RT per mouse (bars) and per fitted model (dots).}
+\label{fig:errors}
+\end{figure}
+
+\subsection{Slow-manifold bridge (RQ3)}
+The reduction's $\Lambda$ matched perturbations of the full network to within 0.2\%. At the fitted parameters, 9/10 circuits are leaky at 0.5 vs 0.5 contrast ($\Lambda=+4.5$ to $+10.2$\,s$^{-1}$, an integration time constant of 100 to 220\,ms); one (Lederberg) is unstable ($-6.2$\,s$^{-1}$). The reduced 1-D model predicts the full network's choices ($r=0.98$), and its drift follows the fitted DDM drift across contrasts (Spearman 0.96). It captures RTs only partly ($r=0.69$) and decides far too rarely, with decision probability off by 0.68 (Fig.~\ref{fig:bridge}). In a leaky circuit, commitment is a nonlinear escape over a barrier driven by noise, which a linear model cannot produce.
+
+\subsection{In-silico lesions}
+Removing inhibition raised co-activation of both pools (0.2\% to 26\% of the time at 0.5 vs 0.5) and doubled easy-trial errors (4.9\% to 9.3\%), but \emph{reduced} no-go trials (34\% to 28\%) and shortened RTs (Fig.~\ref{fig:lesions}): without competition both pools rise and one still reaches threshold. Stronger self-excitation traded accuracy for speed; more noise lowered accuracy (100\% to 67\% from 0.25$\times$ to 2$\times$ the fitted $\sigma$). The fitted circuits also reproduce each mouse's no-go rate at zero contrast.
+
+\section{Discussion and Conclusion}
+\emph{RQ2:} whether the LCA beats the DDM depends on how disengagement is modelled. Without a lapse term the LCA wins clearly, because its leak lets it stay undecided; with one, the LCA and DDM cannot be told apart and the attractor fits best. Comparisons of accumulators on mouse data therefore need a separate account of disengagement, and the fitted lapse can be read that way since it tracks each mouse's omission rate. \emph{RQ1:} the attractor gives the best account of behaviour and the closest match to MOs trajectory geometry. It still misses three features of the data: its choice signal diverges early, it has almost no slow errors, and it speeds up with stronger evidence while MOs does not. Trial-to-trial variability in drift or start point, the usual explanation for slow errors \cite{ratcliff2008}, and a feedforward VISp-to-MOs delay are the obvious next additions. \emph{RQ3:} the equivalence between attractor and DDM \cite{wong2006} holds only near $\Lambda\approx0$. Fitted to real mice, the circuits sit in a leaky regime where the linear bridge predicts which way the circuit chooses but not when. Because $w_{rec}$ and $w_{inh}$ are weakly identified from behaviour, the per-mouse values of $\Lambda$ are uncertain.
+
+\emph{Limitations:} only the left hemisphere was recorded (mirrored input); MOs pseudo-populations are pooled across sessions; $\tau,\theta_F,\beta_F$ are fixed; $T_{er}$ is at its bound in several fits; we did not cross-validate; and KS tests reject all models.
+
+\emph{Novelty:} we know of no earlier study that fits a VISp-driven attractor, an LCA and a DDM to the same Steinmetz mice with one likelihood and validates the comparison by model and parameter recovery. The slow-manifold reduction has also not, to our knowledge, been tested at parameters fitted to real behaviour, together with neural predictions (MOs trajectories, latency, decoding) and lesion predictions.
+
+\emph{Code and data:} all code, fitted parameters and instructions are at \url{\repourl}; the data are downloaded and checksum-verified by the code. \emph{Contribution and AI use:} individual project; the author chose the questions, models and analysis decisions and reviewed all results. Claude Code (Anthropic) was used to write and debug code and draft text under the author's direction, as disclosed in the repository's \texttt{AI\_USAGE.md}.
+
+\begin{thebibliography}{99}
+\bibitem{steinmetz2019} N.~A. Steinmetz, P.~Zatka-Haas, M.~Carandini, and K.~D. Harris, ``Distributed coding of choice, action and engagement across the mouse brain,'' \emph{Nature}, vol.~576, pp.~266--273, 2019.
+\bibitem{ratcliff1978} R.~Ratcliff, ``A theory of memory retrieval,'' \emph{Psychol. Rev.}, vol.~85, no.~2, pp.~59--108, 1978.
+\bibitem{ratcliff2008} R.~Ratcliff and G.~McKoon, ``The diffusion decision model: theory and data for two-choice decision tasks,'' \emph{Neural Comput.}, vol.~20, no.~4, pp.~873--922, 2008.
+\bibitem{usher2001} M.~Usher and J.~L. McClelland, ``The time course of perceptual choice: the leaky, competing accumulator model,'' \emph{Psychol. Rev.}, vol.~108, no.~3, pp.~550--592, 2001.
+\bibitem{wang2002} X.-J. Wang, ``Probabilistic decision making by slow reverberation in cortical circuits,'' \emph{Neuron}, vol.~36, no.~5, pp.~955--968, 2002.
+\bibitem{wong2006} K.-F. Wong and X.-J. Wang, ``A recurrent network mechanism of time integration in perceptual decisions,'' \emph{J. Neurosci.}, vol.~26, no.~4, pp.~1314--1328, 2006.
+\bibitem{machens2005} C.~K. Machens, R.~Romo, and C.~D. Brody, ``Flexible control of mutual inhibition: a neural model of two-interval discrimination,'' \emph{Science}, vol.~307, pp.~1121--1124, 2005.
+\bibitem{bogacz2006} R.~Bogacz, E.~Brown, J.~Moehlis, P.~Holmes, and J.~D. Cohen, ``The physics of optimal decision making,'' \emph{Psychol. Rev.}, vol.~113, no.~4, pp.~700--765, 2006.
+\bibitem{wilson2019} R.~C. Wilson and A.~G.~E. Collins, ``Ten simple rules for the computational modeling of behavioral data,'' \emph{eLife}, vol.~8, e49547, 2019.
+\bibitem{stephan2009} K.~E. Stephan, W.~D. Penny, J.~Daunizeau, R.~J. Moran, and K.~J. Friston, ``Bayesian model selection for group studies,'' \emph{NeuroImage}, vol.~46, no.~4, pp.~1004--1017, 2009.
+\bibitem{rigoux2014} L.~Rigoux, K.~E. Stephan, K.~J. Friston, and J.~Daunizeau, ``Bayesian model selection for group studies---revisited,'' \emph{NeuroImage}, vol.~84, pp.~971--985, 2014.
+\bibitem{churchland2012} M.~M. Churchland \emph{et al.}, ``Neural population dynamics during reaching,'' \emph{Nature}, vol.~487, pp.~51--56, 2012.
+\bibitem{shinn2020} M.~Shinn, N.~H. Lam, and J.~D. Murray, ``A flexible framework for simulating and fitting generalized drift-diffusion models,'' \emph{eLife}, vol.~9, e56938, 2020.
+\bibitem{storn1997} R.~Storn and K.~Price, ``Differential evolution---a simple and efficient heuristic for global optimization over continuous spaces,'' \emph{J. Global Optim.}, vol.~11, pp.~341--359, 1997.
+\end{thebibliography}
+
+\end{document}
